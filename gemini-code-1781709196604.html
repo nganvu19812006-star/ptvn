@@ -1,0 +1,1027 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>PTNV AUTO - Car Rental App</title>
+<style>
+/* Reset & Base Variables */
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{--bg:#0f1012;--surf:#181a1f;--card:rgba(255,255,255,0.06);--bdr:rgba(255,255,255,0.10);--bdr2:rgba(255,255,255,0.18);--gold:#c8a96e;--goldl:#e8d5a0;--goldd:#8a6030;--tx:#f4f5f7;--mu:#b0b5c1;--gn:#2ecb89;--gn2:rgba(46,203,137,0.12);--rd:#e05050;--rd2:rgba(224,80,80,0.12);--bl:#67a9ff;}
+body{background:#000;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif; height: 100vh; display: flex; justify-content: center; overflow: hidden;}
+
+/* Mobile Layout Wrapper */
+#wrap{width:100%; max-width:430px; height:100vh; background:var(--bg); position:relative; display:flex; flex-direction:column; overflow:hidden; box-shadow: 0 0 50px rgba(0,0,0,0.8);}
+.scr{position:absolute;inset:0;overflow:hidden;display:none;flex-direction:column;background:var(--bg); z-index:1;}
+.scr.on{display:flex; z-index:2;}
+
+/* Scrollable Body Area */
+.body{flex:1; min-height:0; overflow-y:auto; overflow-x:hidden; -webkit-overflow-scrolling:touch; padding-bottom:env(safe-area-inset-bottom);}
+.body::-webkit-scrollbar{display:none;}
+
+/* Logo Styling - Cải tiến hiển thị */
+.real-logo {
+  border-radius:50%; 
+  flex-shrink: 0; 
+  background-color: #000;
+  box-shadow: 0 2px 10px rgba(200,169,110,0.2);
+}
+
+/* Headers & Navigations */
+.sb{height:44px;display:flex;align-items:center;justify-content:space-between;padding:10px 22px 0;font-size:12px;font-weight:600;color:var(--tx);flex-shrink:0; background:var(--bg);}
+.hdr{height:52px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;background:var(--bg);border-bottom:0.5px solid var(--bdr);flex-shrink:0;}
+.hdr-t{font-size:15px;font-weight:700;color:var(--tx);}
+.ibtn{width:36px;height:36px;background:var(--card);border-radius:10px;border:0.5px solid var(--bdr);color:var(--tx);font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+
+.bn{height:62px;background:var(--surf);border-top:0.5px solid var(--bdr);display:flex;flex-shrink:0; padding-bottom:env(safe-area-inset-bottom);}
+.bni{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;border:none;background:none;color:var(--mu);font-size:9.5px;font-weight:600; transition:color 0.2s;}
+.bni.on{color:var(--gold);}
+.bni span{font-size:20px; margin-bottom: 2px;}
+
+/* Buttons */
+.btn{display:block;width:100%;padding:14px;border-radius:14px;font-size:14px;font-weight:700;cursor:pointer;border:none;text-align:center; transition:all 0.2s;}
+.btn:active{transform:scale(0.98);}
+.btn:disabled{opacity:0.4; cursor:not-allowed; transform:none; background:var(--card) !important; color:var(--mu) !important; border:0.5px solid var(--bdr) !important;}
+.btn-g{background:linear-gradient(135deg,#b37a5b 0%,#d9ae8a 50%,#8d5a40 100%);color:#0f1012;}
+.btn-d{background:var(--card);color:var(--tx);border:0.5px solid var(--bdr);}
+.btn-r{background:var(--rd2);color:var(--rd);border:0.5px solid var(--rd);}
+
+/* UI Components */
+.inp{background:var(--card);border:0.5px solid var(--bdr);border-radius:12px;padding:12px 14px;color:var(--tx);font-size:13px;width:100%;display:block;}
+.inp:focus{outline:none;border-color:var(--gold);}
+.lbl{font-size:11px;font-weight:600;color:var(--mu);margin-bottom:5px;display:block;text-transform:uppercase;letter-spacing:0.4px;}
+.crd{background:var(--card);border-radius:18px;border:0.5px solid var(--bdr);padding:16px;}
+.bdg{font-size:10px;font-weight:700;padding:3px 8px;border-radius:20px;display:inline-block;}
+.bdg-av{background:rgba(46,203,137,0.15);color:#2ecb89;}
+.bdg-na{background:rgba(224,80,80,0.15);color:#e05050;}
+.bdg-gd{background:rgba(200,169,110,0.15);color:var(--gold);}
+.bdg-bl{background:rgba(103,169,255,0.12);color:var(--bl);}
+.bdg-or{background:rgba(255,156,85,0.12);color:var(--or);}
+
+/* Chat UI */
+.chat-msg {margin-bottom: 16px; display: flex; flex-direction: column;}
+.chat-msg.user {align-items: flex-end;}
+.chat-msg.bot {align-items: flex-start;}
+.chat-bubble {max-width: 80%; padding: 12px 16px; border-radius: 18px; font-size: 13.5px; line-height: 1.5;}
+.chat-msg.user .chat-bubble {background: var(--gold); color: #0f1012; border-bottom-right-radius: 4px;}
+.chat-msg.bot .chat-bubble {background: var(--card); color: var(--tx); border: 0.5px solid var(--bdr); border-bottom-left-radius: 4px;}
+.chat-time {font-size: 10px; color: var(--mu); margin-top: 5px; padding: 0 4px;}
+.chat-input-area {padding: 12px 16px; background: var(--surf); border-top: 0.5px solid var(--bdr); display: flex; gap: 10px; align-items: center; flex-shrink: 0; padding-bottom: calc(12px + env(safe-area-inset-bottom));}
+
+/* Upload & Checkbox Styles */
+.upbox{border:1.5px dashed var(--bdr2);border-radius:16px;padding:24px 20px;text-align:center;cursor:pointer;margin-bottom:14px; position:relative; overflow:hidden; background:rgba(255,255,255,0.02); transition: all 0.2s;}
+.upbox.done{border:1.5px solid var(--gn); background:rgba(46,203,137,0.08);}
+.photo-slot{background:rgba(255,255,255,0.02);border:1.5px dashed var(--bdr2);border-radius:14px;padding:26px 10px;text-align:center;cursor:pointer; position:relative; overflow:hidden; transition: all 0.2s; display:flex; flex-direction:column; justify-content:center; align-items:center;}
+.photo-slot.done{border:1.5px solid var(--gn); background:rgba(46,203,137,0.08);}
+.chkbox{width:26px;height:26px;border-radius:6px;background:var(--card);border:1.5px solid var(--bdr2);flex-shrink:0;display:flex;align-items:center;justify-content:center;cursor:pointer; transition:0.2s;}
+.chkbox.on{background:var(--gold);border-color:var(--gold);}
+
+/* Other utils */
+.hpills{display:flex;gap:7px;overflow-x:auto;padding-bottom:3px;}
+.hpills::-webkit-scrollbar{display:none;}
+.pill{padding:7px 14px;border-radius:20px;font-size:12px;font-weight:600;border:0.5px solid var(--bdr);background:var(--card);color:var(--mu);white-space:nowrap;cursor:pointer;flex-shrink:0;}
+.pill.on{background:var(--gold);color:#0f1012;border-color:var(--gold);}
+.prow{display:flex;justify-content:space-between;align-items:center;padding:10px 0;}
+.prow+.prow{border-top:0.5px solid var(--bdr);}
+.pr-l{font-size:12.5px;color:var(--mu);}
+.pr-v{font-size:12.5px;font-weight:700;color:var(--tx);}
+.ropt{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:14px;padding:14px;cursor:pointer;border:0.5px solid var(--bdr);margin-bottom:8px;}
+.ropt.on{border-color:var(--gold);}
+.rdot{width:20px;height:20px;border-radius:50%;border:2px solid var(--bdr2);flex-shrink:0;}
+.ropt.on .rdot::after{content:'';display:block;width:10px;height:10px;background:var(--gold);border-radius:50%;margin:3px;}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;}
+.cday{text-align:center;padding:8px 2px;font-size:12px;border-radius:8px;cursor:pointer;color:var(--tx);}
+.cday.past{color:rgba(255,255,255,0.15);cursor:default;}
+.cday.sel{background:var(--gold);color:#0f1012;font-weight:700;}
+.cday.between{background:rgba(200,169,110,0.15);color:var(--goldl);}
+.pdots{display:flex;gap:6px;justify-content:center;}
+.pdot{width:7px;height:7px;border-radius:50%;background:var(--bdr2); transition:0.3s;}
+.pdot.on{background:var(--gold);width:20px;border-radius:3px;}
+.star-btn{font-size:38px;cursor:pointer;opacity:0.25;transition:opacity 0.2s;color:var(--gold);}
+.star-btn.lit{opacity:1;}
+input[type=range]{width:100%;accent-color:var(--gold);height:4px;}
+</style>
+</head>
+<body>
+
+<div id="wrap">
+  <div class="scr" id="s-splash"></div>
+  <div class="scr" id="s-ob"></div>
+  <div class="scr" id="s-lang"></div>
+  <div class="scr" id="s-login"></div>
+  <div class="scr" id="s-kyc"></div>
+  <div class="scr" id="s-home"></div>
+  <div class="scr" id="s-cars"></div>
+  <div class="scr" id="s-detail"></div>
+  <div class="scr" id="s-date"></div>
+  <div class="scr" id="s-loc"></div>
+  <div class="scr" id="s-voucher"></div>
+  <div class="scr" id="s-price"></div>
+  <div class="scr" id="s-doc"></div>
+  <div class="scr" id="s-pay"></div>
+  <div class="scr" id="s-contract"></div>
+  <div class="scr" id="s-confirm"></div>
+  <div class="scr" id="s-active"></div>
+  <div class="scr" id="s-handover"></div>
+  <div class="scr" id="s-return"></div>
+  <div class="scr" id="s-finalpay"></div>
+  <div class="scr" id="s-rating"></div>
+  <div class="scr" id="s-support"></div>
+  <div class="scr" id="s-chat"></div>
+  <div class="scr" id="s-profile"></div>
+</div>
+
+<script>
+// ============================================================================
+// ĐÂY LÀ LINK LOGO TRỰC TIẾP TỪ POSTIMAGES BẠN VỪA GỬI
+const URL_LOGO = "https://i.postimg.cc/dhrsDRf8/logo.jpg"; 
+// ============================================================================
+
+// ─── DỮ LIỆU APP HOÀN CHỈNH ──────────────────────────────────────────────────
+const CARS=[
+  {id:1,name:'Mitsubishi Xpander 1.5 MT 2019',short:'Xpander 2019',brand:'Mitsubishi',type:'MPV',seats:7,fuel:'Xăng',trans:'Số sàn',year:2019,priceWD:950000,priceWE:1100000,priceHL:1450000,priceWK:6000000,priceMO:20000000,deposit:5000000,km:200,status:'available',rating:4.8,reviews:124,trips:201,discount:'Giảm 10%',location:'Bến Tre',img:'https://xe5s.vn/uploads/raovat/images/669425509_1624299878861100_7479657036798547832_n.jpg',src:'https://bonbanh.com/xe-mitsubishi-xpander-1.5-mt-2019-6765987',desc:'Mẫu MPV rộng rãi, phù hợp gia đình hoặc nhu cầu di chuyển nhóm đông. Tiện nghi đầy đủ, cabin thông thoáng.',tags:['Bluetooth','Camera lùi','Điều hòa','Phanh ABS']},
+  {id:2,name:'Suzuki Ertiga Limited 1.5 AT 2019',short:'Ertiga 2019',brand:'Suzuki',type:'MPV',seats:7,fuel:'Xăng',trans:'Tự động',year:2019,priceWD:900000,priceWE:1050000,priceHL:1380000,priceWK:5700000,priceMO:19000000,deposit:5000000,km:200,status:'available',rating:4.7,reviews:89,trips:156,discount:'Ưu đãi cuối tuần',location:'TP. HCM',img:'https://suzuki-danang.com/wp-content/uploads/2019/09/dai-ly-xe-suzuki-ertiga-2019-gia-re-tai-da-nang-color-15489.png',src:'https://bonbanh.com/xe-suzuki-ertiga-limited-1.5-at-2019-6727376',desc:'Mẫu xe linh hoạt, phù hợp đi tỉnh và đón trả sân bay. Hộp số tự động êm ái.',tags:['Màn hình giải trí','Cảm biến lùi','Ghế da','Cửa gió hàng sau']},
+  {id:3,name:'Mitsubishi Attrage 1.2 MT 2024',short:'Attrage 2024',brand:'Mitsubishi',type:'Sedan',seats:5,fuel:'Xăng',trans:'Số sàn',year:2024,priceWD:650000,priceWE:750000,priceHL:980000,priceWK:4200000,priceMO:14000000,deposit:4000000,km:200,status:'available',rating:4.6,reviews:45,trips:78,discount:'Tiết kiệm',location:'Bến Tre',img:'https://e-cdn.carpla.vn/carpla-ecom/mitsubishi-attrage-2024-12--002813-1741917413.701.jpg?image_process=format,webp/resize,w_828',src:'https://bonbanh.com/xe-mitsubishi-attrage-1.2-mt-2024-6767159',desc:'Sedan tiết kiệm nhiên liệu, phù hợp di chuyển nội thành và công tác ngắn ngày.',tags:['Tiết kiệm xăng','Điều hòa','USB','Túi khí']},
+  {id:4,name:'Mitsubishi Attrage 1.2 MT 2023',short:'Attrage 2023',brand:'Mitsubishi',type:'Sedan',seats:5,fuel:'Xăng',trans:'Số sàn',year:2023,priceWD:620000,priceWE:720000,priceHL:950000,priceWK:4000000,priceMO:13500000,deposit:4000000,km:200,status:'rented',rating:4.5,reviews:67,trips:143,discount:'Sắp có xe',location:'Bến Tre',img:'https://mitsubishiquangninh.com.vn/wp-content/uploads/2024/01/attrage-mainpage-banner-desktop-2023-1.jpg',src:'https://bonbanh.com/xe-mitsubishi-attrage-1.2-mt-2023-6715377',desc:'Phiên bản đời gần, phù hợp khách thuê dài ngày với chi phí thấp và bền bỉ.',tags:['Ghế nỉ','Camera hành trình','Hỗ trợ phanh','Cổng sạc']},
+  {id:5,name:'Honda City 1.5 TOP 2018',short:'City 2018',brand:'Honda',type:'Sedan',seats:5,fuel:'Xăng',trans:'Tự động',year:2018,priceWD:850000,priceWE:980000,priceHL:1280000,priceWK:5500000,priceMO:18000000,deposit:5000000,km:200,status:'available',rating:4.9,reviews:93,trips:187,discount:'Phổ biến',location:'TP. HCM',img:'https://cdn.24h.com.vn/upload/1-2018/images/2018-01-03/00-1514951231-17-width640height480.jpg',src:'https://bonbanh.com/xe-honda-city-1.5top-2018-6750522',desc:'Sedan bền bỉ, thiết kế đẹp, phù hợp công tác hoặc gia đình nhỏ. Nội thất sang trọng.',tags:['Cruise control','Camera lùi','Màn hình cảm ứng','Chìa khóa thông minh']},
+  {id:6,name:'Toyota Avanza 1.5 AT 2018',short:'Avanza 2018',brand:'Toyota',type:'MPV',seats:7,fuel:'Xăng',trans:'Tự động',year:2018,priceWD:880000,priceWE:1020000,priceHL:1350000,priceWK:5700000,priceMO:19000000,deposit:5000000,km:200,status:'available',rating:4.7,reviews:71,trips:162,discount:'Gia đình',location:'Bến Tre',img:'https://e-cdn.carpla.vn/carpla-ecom/blog/danh-gia-ngoai-that-dau-xe-toyota-avanza-2018-1758770382.555.jpg',src:'https://bonbanh.com/xe-toyota-avanza-1.5-at-2018-6731187',desc:'Xe 7 chỗ phù hợp du lịch nhóm hoặc đưa đón đường dài. Điều hòa 2 dàn tiện nghi.',tags:['Điều hòa 2 dàn','Camera lùi','Ghế gập linh hoạt','Bluetooth']}
+];
+const VOUCHERS=[
+  {code:'WELCOME10',title:'Chào mừng khách mới',type:'percent',value:10,min:500000,desc:'Giảm 10% cho đơn từ 500.000đ'},
+  {code:'SUMMER20',title:'Ưu đãi mùa hè',type:'percent',value:20,min:1000000,desc:'Giảm 20% cho đơn từ 1.000.000đ'},
+  {code:'WEEKEND15',title:'Cuối tuần tiết kiệm',type:'percent',value:15,min:800000,desc:'Giảm 15% cho đơn thuê cuối tuần'},
+];
+const SURCHARGES=[
+  ['Giao xe nội thành (<10km)','100.000đ/chiều'],
+  ['Giao xe vùng xa (>10km)','200–300.000đ/chiều'],
+  ['Sân bay Tân Sơn Nhất','200.000đ/chiều (cố định)'],
+  ['Vượt km (>200km/ngày)','3.500đ/km'],
+  ['Trả xe trễ <1 giờ','Miễn phí (ân hạn)'],
+  ['Trả xe trễ 1–3 giờ','150.000đ cố định'],
+  ['Trả xe trễ >3 giờ','Tính thêm 1 ngày thuê'],
+  ['Vệ sinh xe bẩn nặng','200–500.000đ'],
+  ['Đổ nhầm xăng/dầu','Thực tế + 500.000đ'],
+  ['Bảo hiểm mở rộng','150.000đ/ngày'],
+];
+
+// ─── TRẠNG THÁI (STATE) ──────────────────────────────────────────────────────
+const ST={
+  car:CARS[0],filterType:'all',filterPrice:1200000,loc:'depot',locFee:0,
+  payMethod:'momo',days:2,startDate:null,endDate:null,
+  calY:2026,calM:3,obStep:0,rating:0,voucher:'',
+  contractAgreed: false,
+  uploads:{cccd:null, license:null, selfie:null}, 
+  chk:{}, retChk:{}, 
+  handoverPhotos:{front:null, back:null, left:null, right:null},
+  returnPhotos:{front:null, back:null, left:null, right:null},
+  navTab:'home', bookingDone:false,
+};
+const HIST=[];
+const fmt=n=>new Intl.NumberFormat('vi-VN').format(n)+'đ';
+
+function voucherDiscount(subtotal){
+  const v=VOUCHERS.find(x=>x.code===ST.voucher);
+  if(!v||subtotal<v.min)return 0;
+  return Math.round(subtotal*v.value/100);
+}
+
+// ─── HÀM ĐIỀU HƯỚNG ──────────────────────────────────────────────────────────
+function go(s){
+  const el=document.getElementById('s-'+s);
+  if(!el)return;
+  el.innerHTML='';
+  const fn=R[s];
+  if(fn)el.innerHTML=fn();
+  document.querySelectorAll('.scr').forEach(x=>x.classList.remove('on'));
+  el.classList.add('on');
+  HIST.push(s);
+  if(['home','cars','support','profile'].includes(s))ST.navTab=s;
+  if(s==='active')ST.navTab='bookings';
+}
+function back(){
+  if(HIST.length>1){HIST.pop();const p=HIST[HIST.length-1];HIST.pop();go(p);}
+}
+
+// ─── HÀM HIỂN THỊ LOGO ĐÃ TỐI ƯU ──────────────────────────────────────────────
+function logo(sz=44){
+  return `<div class="real-logo" style="width:${sz}px; height:${sz}px; background:url('${URL_LOGO}') center/cover no-repeat; border: 1px solid var(--gold);"></div>`;
+}
+
+// ─── COMPONENT UI CHUNG (TÍCH HỢP LOGO VÀO TẤT CẢ HEADER) ───────────────────
+function sb_(){return `<div class="sb"><span>9:41</span><div style="display:flex;gap:5px;align-items:center;"><span style="font-size:11px;">●●●</span><span style="font-size:13px;">▶</span><span>🔋</span></div></div>`;}
+function hdr_(t,bk='',rt=''){
+  return `<div class="hdr">
+    ${bk?`<button class="ibtn" onclick="${bk}">←</button>`:'<div style="width:36px"></div>'}
+    <div style="display:flex; align-items:center; gap:8px;">
+      ${logo(26)}
+      <div class="hdr-t">${t}</div>
+    </div>
+    ${rt?rt:'<div style="width:36px"></div>'}
+  </div>`;
+}
+function bn_(a){return `<div class="bn">${[['🏠','Trang chủ','home'],['🚗','Xe thuê','cars'],['📅','Đơn thuê','active'],['💬','Hỗ trợ','support'],['👤','Hồ sơ','profile']].map(([ic,lb,sc])=>`<button class="bni${a===sc?' on':''}" onclick="go('${sc}')"><span>${ic}</span>${lb}</button>`).join('')}</div>`;}
+
+// ─── HÀM XỬ LÝ UPLOAD ẢNH LOCAL ───────────────────────────────────────────────
+window.triggerFile = function(id) { document.getElementById(id).click(); }
+window.handleFile = function(e, stateGroup, key, screenName) {
+  const file = e.target.files[0];
+  if(!file) return;
+  const url = URL.createObjectURL(file); 
+  
+  if(stateGroup === 'kyc') ST.uploads[key] = url;
+  if(stateGroup === 'handover') ST.handoverPhotos[key] = url;
+  if(stateGroup === 'return') ST.returnPhotos[key] = url;
+  
+  go(screenName); 
+}
+
+function carCard(c,onclick){
+  const fn=onclick||`ST.car=CARS[${c.id-1}];go('detail')`;
+  return `<div style="background:var(--surf);border-radius:18px;border:0.5px solid var(--bdr);overflow:hidden;cursor:pointer; transition:transform 0.2s;" onclick="${fn}">
+    <div style="position:relative;height:160px;overflow:hidden;">
+      <img src="${c.img}" alt="${c.name}" style="width:100%;height:100%;object-fit:cover;" onerror="this.style.display='none';this.parentNode.style.background='#252119'"/>
+      <div style="position:absolute;inset:0;background:linear-gradient(to bottom,rgba(0,0,0,0),rgba(15,16,18,0.7));"></div>
+      <span class="bdg ${c.status==='available'?'bdg-av':'bdg-na'}" style="position:absolute;top:12px;left:12px;">${c.status==='available'?'Còn trống':'Đang thuê'}</span>
+      <span class="bdg bdg-or" style="position:absolute;top:12px;right:12px;">${c.discount}</span>
+    </div>
+    <div style="padding:14px 16px 16px;">
+      <div style="font-size:14px;font-weight:700;color:var(--tx);margin-bottom:6px;line-height:1.4;">${c.name}</div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;">
+        <span class="bdg bdg-gd">${c.type}·${c.seats}chỗ</span>
+        <span class="bdg bdg-bl">${c.trans}</span>
+        <span class="bdg" style="background:rgba(255,255,255,0.06);color:var(--mu);">${c.location}</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <div><span style="font-size:18px;font-weight:800;color:var(--gold);">${fmt(c.priceWD)}</span><span style="font-size:12px;color:var(--mu);">/ngày</span></div>
+        <div style="font-size:12px;color:var(--mu);">⭐${c.rating}·${c.reviews}đg</div>
+      </div>
+    </div>
+  </div>`;
+}
+
+// ─── CHATBOT LOGIC ───────────────────────────────────────────────────────────
+window.sendChat = function() {
+  const inp = document.getElementById('chat-input');
+  const val = inp.value.trim();
+  if(!val) return;
+  const hist = document.getElementById('chat-history');
+  const time = new Date().toLocaleTimeString('vi-VN', {hour: '2-digit', minute:'2-digit'});
+
+  hist.innerHTML += `<div class="chat-msg user"><div class="chat-bubble">${val}</div><div class="chat-time">${time}</div></div>`;
+  inp.value = '';
+  scrollChat();
+
+  const botId = 'bot-' + Date.now();
+  setTimeout(() => {
+    hist.innerHTML += `<div id="${botId}" class="chat-msg bot"><div style="display:flex; gap:8px; align-items:flex-end; max-width: 85%;">${logo(28)}<div><div class="chat-bubble" style="color:var(--mu);">Đang xử lý...</div></div></div></div>`;
+    scrollChat();
+
+    setTimeout(() => {
+      document.getElementById(botId).innerHTML = `<div style="display:flex; gap:8px; align-items:flex-end; max-width: 85%;">${logo(28)}<div><div class="chat-bubble">Cảm ơn thông tin từ bạn. Trợ lý ảo PTNV AUTO đã tiếp nhận sự cố. Bạn vui lòng chờ giây lát, chuyên viên CSKH đang được kết nối để hỗ trợ trực tiếp. Nếu cần gấp, vui lòng bấm nút Hotline nhé!</div><div class="chat-time">${time}</div></div></div>`;
+      scrollChat();
+    }, 1500);
+  }, 600);
+};
+
+function scrollChat() {
+  const b = document.getElementById('chat-body');
+  if(b) b.scrollTop = b.scrollHeight;
+}
+
+// ─── TẤT CẢ MÀN HÌNH CỦA APP ────────────────────────────────────────────────
+const R={
+
+splash:()=>`
+<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#0f1012;gap:20px;padding:40px;position:relative;overflow:hidden;">
+  <div style="position:absolute;width:300px;height:300px;border-radius:50%;background:radial-gradient(circle,rgba(200,169,110,0.15) 0%,transparent 70%);top:50%;left:50%;transform:translate(-50%,-55%);"></div>
+  <div style="z-index:2; margin-bottom: 10px;">${logo(150)}</div>
+  <div style="text-align:center; z-index:2;">
+    <div style="font-size:32px;font-weight:800;color:var(--tx);letter-spacing:2px;font-family:Georgia,serif;">PTNV AUTO</div>
+    <div style="font-size:13px;color:var(--mu);letter-spacing:2px;margin-top:6px;">CO., LTD.</div>
+  </div>
+  <div style="font-size:14px;color:var(--gold);font-style:italic; z-index:2;">Trải nghiệm thuê xe cao cấp</div>
+  <div style="margin-top:40px;width:160px;height:4px;background:var(--card);border-radius:2px;overflow:hidden; z-index:2;">
+    <div id="pbar" style="height:100%;background:linear-gradient(90deg,#b37a5b,#d9ae8a);border-radius:2px;width:0%;transition:width 0.05s;"></div>
+  </div>
+</div>`,
+
+ob:()=>{const slides=[{ic:'🚘',t:'Đặt xe cực nhanh',sub:'Chọn xe, ngày thuê, điểm nhận\nchỉ trong vài thao tác đơn giản.'},{ic:'💎',t:'Nhiều dòng xe phù hợp',sub:'5 chỗ, 7 chỗ, gia đình, tiết kiệm\nvà cao cấp đều hiển thị trực quan.'},{ic:'🛡️',t:'Giá rõ ràng – An toàn',sub:'Hiển thị cọc, tiền thuê, phụ phí\nvà xác minh giấy tờ minh bạch.'}][ST.obStep];return `
+${sb_()}
+<div class="body" style="display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px 28px;gap:26px;">
+  <div style="font-size:80px;line-height:1;">${slides.ic}</div>
+  <div style="text-align:center;">
+    <div style="font-size:24px;font-weight:800;color:var(--tx);margin-bottom:14px;">${slides.t}</div>
+    <div style="font-size:15px;color:var(--mu);line-height:1.7;white-space:pre-line;">${slides.sub}</div>
+  </div>
+  <div class="pdots" style="margin-top: 10px;">${[0,1,2].map(i=>`<div class="pdot${i===ST.obStep?' on':''}"></div>`).join('')}</div>
+</div>
+<div style="padding:20px 24px 32px;display:flex;flex-direction:column;gap:12px; flex-shrink:0;">
+  <button class="btn btn-g" onclick="ST.obStep<2?(ST.obStep++,go('ob')):go('lang')">${ST.obStep<2?'Tiếp tục →':'Bắt đầu ngay'}</button>
+  ${ST.obStep<2?`<button style="background:none;border:none;color:var(--mu);font-size:14px;cursor:pointer;padding:10px;text-align:center;" onclick="go('lang')">Bỏ qua</button>`:''}
+</div>`;},
+
+lang:()=>`
+${sb_()}${hdr_('Ngôn ngữ / Khu vực','go("ob")')}
+<div class="body" style="padding:16px 20px;">
+  <div style="font-size:13px;color:var(--mu);margin-bottom:20px;">Chọn ngôn ngữ để cá nhân hóa trải nghiệm</div>
+  ${[['🇻🇳','Tiếng Việt','Vietnamese','vi'],['🇬🇧','English','English','en'],['🇰🇷','한국어','Korean','kr'],['🇯🇵','日本語','Japanese','jp'],['🇨🇳','中文','Chinese','cn']].map(([f,n,nat,c])=>`
+  <div class="ropt${c==='vi'?' on':''}" onclick="go('login')" style="margin-bottom:10px;">
+    <span style="font-size:28px;">${f}</span>
+    <div style="flex:1;"><div style="font-size:14px;font-weight:700;color:var(--tx);">${n}</div><div style="font-size:12px;color:var(--mu);margin-top:4px;">${nat}</div></div>
+    <div class="rdot${c==='vi'?' on':''}"></div>
+  </div>`).join('')}
+</div>
+<div style="padding:16px 20px 32px; flex-shrink:0;"><button class="btn btn-g" onclick="go('login')">Xác nhận & Tiếp tục</button></div>`,
+
+login:()=>`
+${sb_()}
+<div class="body" style="padding:32px 24px;">
+  <div style="display:flex;align-items:center;gap:14px;margin-bottom:32px;">${logo(60)}<div><div style="font-size:22px;font-weight:800;color:var(--tx);font-family:Georgia,serif;">PTNV AUTO</div><div style="font-size:12px;color:var(--mu); margin-top:2px;">Đăng nhập hệ thống</div></div></div>
+  <div style="margin-bottom:16px;"><label class="lbl">Số điện thoại</label><input class="inp" placeholder="Nhập số điện thoại..."/></div>
+  <div style="margin-bottom:24px;"><label class="lbl">Mật khẩu</label><input class="inp" type="password" placeholder="Nhập mật khẩu..."/></div>
+  <button class="btn btn-g" onclick="go('kyc')" style="margin-bottom:16px;">Đăng nhập</button>
+  <button class="btn btn-d" style="font-size:13px;" onclick="go('kyc')">👤 Tiếp tục với tư cách Khách</button>
+</div>`,
+
+kyc:()=>{
+  const docs=[
+    {k:'cccd', ic:'🪪', t:'CCCD / Hộ chiếu', s:'Ảnh mặt trước + mặt sau'},
+    {k:'license', ic:'🚗', t:'Bằng lái xe', s:'Bằng lái còn hiệu lực'},
+    {k:'selfie', ic:'📷', t:'Xác thực khuôn mặt', s:'Ảnh selfie rõ ràng'}
+  ];
+  const allLoaded = docs.every(d=>ST.uploads[d.k] !== null);
+  
+  return `
+${sb_()}${hdr_('Xác minh danh tính','go("login")')}
+<div class="body" style="padding:16px 20px;">
+  <div class="crd" style="margin-bottom:20px;display:flex;gap:12px;background:rgba(200,169,110,0.06);border-color:var(--gold);">
+    <span style="font-size:18px;">ℹ️</span><div style="font-size:13px;color:var(--goldl);line-height:1.6;">Xác minh bắt buộc trước khi thuê xe. Vui lòng bấm vào từng ô để tải hình ảnh.</div>
+  </div>
+  
+  ${docs.map(d=>`
+  <div class="upbox ${ST.uploads[d.k]?'done':''}" onclick="triggerFile('f_kyc_${d.k}')">
+    ${ST.uploads[d.k] ? `<img src="${ST.uploads[d.k]}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0.3;"/>` : ''}
+    <div style="position:relative; z-index:2;">
+      ${ST.uploads[d.k] ? `<div style="background:#2ecb89; color:#fff; width:36px; height:36px; border-radius:8px; display:flex; align-items:center; justify-content:center; font-size:20px; margin:0 auto 10px;">✓</div>` : `<div style="font-size:36px;margin-bottom:10px;">${d.ic}</div>`}
+      <div style="font-size:15px;font-weight:700;color:${ST.uploads[d.k]?'#2ecb89':'var(--tx)'};margin-bottom:6px;">${d.t}</div>
+      <div style="font-size:12px;color:var(--mu);margin-bottom:${ST.uploads[d.k]?0:'12px'};">${ST.uploads[d.k]?'Đã tải lên thành công ✓':d.s}</div>
+      ${!ST.uploads[d.k]?`<div style="border:1px solid var(--gold);border-radius:20px;padding:6px 24px;display:inline-block;font-size:12px;font-weight:700;color:var(--gold);">+ Tải ảnh lên</div>`:''}
+    </div>
+    <input type="file" id="f_kyc_${d.k}" style="display:none" accept="image/*" onchange="handleFile(event, 'kyc', '${d.k}', 'kyc')">
+  </div>`).join('')}
+  
+  <div class="crd" style="margin-top:16px;">
+    ${docs.map((d,i)=>`<div style="display:flex;justify-content:space-between;padding:10px 0;${i>0?'border-top:0.5px solid var(--bdr);':''}"><span style="font-size:13px;color:var(--mu);">${d.t}</span><span class="bdg ${ST.uploads[d.k]?'bdg-av':'bdg-na'}" style="font-size:11px; padding:4px 10px;">${ST.uploads[d.k]?'✓ Xong':'Chưa'}</span></div>`).join('')}
+  </div>
+</div>
+<div style="padding:16px 20px; flex-shrink:0;">
+  <button class="btn btn-g" onclick="go('home')" ${allLoaded?'':'disabled'}>${allLoaded?'Tiếp tục vào ứng dụng →':'Vui lòng tải đủ 3 hình ảnh'}</button>
+</div>`;},
+
+home:()=>`
+${sb_()}
+<div style="background:var(--bg);padding:14px 20px 12px;display:flex;align-items:center;gap:12px;flex-shrink:0;">
+  ${logo(50)}
+  <div style="flex:1;"><div style="font-size:18px;font-weight:800;color:var(--tx);font-family:Georgia,serif;letter-spacing:0.5px;">PTNV AUTO</div><div style="font-size:11px;color:var(--mu); margin-top: 2px;">Xin chào 👋</div></div>
+  <div style="display:flex;gap:10px;"><button class="ibtn" style="font-size:16px;">🔔</button><button class="ibtn" onclick="go('profile')" style="font-size:16px;">👤</button></div>
+</div>
+<div class="body">
+  <div style="padding:12px 20px 16px;">
+    <div style="background:var(--card);border-radius:14px;display:flex;align-items:center;padding:12px 16px;gap:12px;border:0.5px solid var(--bdr);cursor:pointer;" onclick="go('cars')">
+      <span style="color:var(--mu);font-size:16px;">🔍</span><span style="font-size:13px;color:rgba(255,255,255,0.3);">Tìm theo địa điểm, ngày thuê...</span>
+    </div>
+  </div>
+  <div style="margin:0 20px 20px;border-radius:18px;overflow:hidden;position:relative;min-height:160px;background:#1a1208;">
+    <img src="https://images.unsplash.com/photo-1549399542-7e3f8b79c341?auto=format&fit=crop&w=800&q=60" style="width:100%;height:160px;object-fit:cover;opacity:0.6;" onerror="this.style.display='none'"/>
+    <div style="position:absolute;inset:0;padding:20px;display:flex;flex-direction:column;justify-content:flex-end;background:linear-gradient(to bottom,rgba(0,0,0,0),rgba(15,16,18,0.9));">
+      <div style="font-size:11px;color:var(--gold);font-weight:700;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:6px;">PTNV AUTO</div>
+      <div style="font-size:22px;font-weight:800;color:var(--tx);line-height:1.25;margin-bottom:12px;">Vươn xa mọi<br>hành trình</div>
+      <button class="btn btn-g" style="padding:10px 20px;font-size:13px;width:auto;border-radius:20px;display:inline-block; align-self: flex-start;" onclick="go('cars')">Khám phá xe →</button>
+    </div>
+  </div>
+  <div style="margin:0 20px 20px;background:linear-gradient(135deg,rgba(200,169,110,0.12),rgba(200,169,110,0.05));border:0.5px solid rgba(200,169,110,0.25);border-radius:18px;padding:16px;display:flex;justify-content:space-between;align-items:center;">
+    <div><div style="font-size:11px;color:var(--gold);font-weight:700;letter-spacing:1px;margin-bottom:6px;">KHO ƯU ĐÃI</div><div style="font-size:14px;font-weight:700;color:var(--tx);">WELCOME10 · SUMMER20</div><div style="font-size:12px;color:var(--mu);margin-top:4px;">Giảm đến 20% cho chuyến tiếp theo</div></div>
+    <button class="btn btn-g" style="padding:10px 16px;font-size:12px;width:auto;border-radius:20px;white-space:nowrap;" onclick="go('cars')">Dùng ngay</button>
+  </div>
+  <div style="padding:0 20px;margin-bottom:18px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;"><div style="font-size:16px;font-weight:700;color:var(--tx);">Danh mục xe</div></div>
+    <div class="hpills">${[['Tất cả','all'],['MPV 7 chỗ','mpv'],['Sedan 5 chỗ','sedan'],['Tự động','auto'],['Tiết kiệm','cheap']].map(([l,v])=>`<div class="pill${ST.filterType===v?' on':''}" onclick="ST.filterType='${v}';go('cars')">${l}</div>`).join('')}</div>
+  </div>
+  <div style="padding:0 20px;margin-bottom:24px;">
+    <div style="display:flex;justify-content:space-between;margin-bottom:14px; align-items:center;"><div style="font-size:16px;font-weight:700;color:var(--tx);">Xe nổi bật</div><span style="font-size:13px;color:var(--gold);cursor:pointer; font-weight:600;" onclick="go('cars')">Xem tất cả ›</span></div>
+    <div style="display:flex;flex-direction:column;gap:16px;">${CARS.filter(c=>c.status==='available').slice(0,3).map(c=>carCard(c)).join('')}</div>
+  </div>
+  <div style="padding:0 20px 24px;">
+    <div style="font-size:16px;font-weight:700;color:var(--tx);margin-bottom:14px;">Dịch vụ</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+      ${[['📅','Đơn thuê','Xem trạng thái','active'],['💬','Hỗ trợ','Chat, hotline, FAQ','support'],['👤','Tài khoản','Hồ sơ và xe đã lưu','profile'],['🚗','Tìm xe','Danh sách & bộ lọc','cars']].map(([ic,t,s,sc])=>`
+      <div style="background:var(--card);border-radius:16px;padding:16px;border:0.5px solid var(--bdr);cursor:pointer;" onclick="go('${sc}')">
+        <div style="font-size:26px;margin-bottom:10px;">${ic}</div>
+        <div style="font-size:14px;font-weight:700;color:var(--tx);">${t}</div>
+        <div style="font-size:11px;color:var(--mu);margin-top:4px;">${s}</div>
+      </div>`).join('')}
+    </div>
+  </div>
+</div>
+${bn_('home')}`,
+
+cars:()=>{
+  let fl=CARS;
+  if(ST.filterType==='mpv')fl=CARS.filter(c=>c.type==='MPV');
+  if(ST.filterType==='sedan')fl=CARS.filter(c=>c.type==='Sedan');
+  if(ST.filterType==='auto')fl=CARS.filter(c=>c.trans==='Tự động');
+  if(ST.filterType==='cheap')fl=CARS.filter(c=>c.priceWD<=700000);
+  fl=fl.filter(c=>c.priceWD<=ST.filterPrice);
+  return `
+${sb_()}
+<div style="background:var(--bg);padding:12px 20px;display:flex;align-items:center;gap:12px;flex-shrink:0;border-bottom:0.5px solid var(--bdr);">
+  <button class="ibtn" onclick="go('home')">←</button>
+  <div style="flex:1;background:var(--card);border-radius:12px;display:flex;align-items:center;padding:10px 14px;gap:10px;border:0.5px solid var(--bdr);">
+    <span style="color:var(--mu);font-size:14px;">🔍</span><span style="font-size:13px;color:rgba(255,255,255,0.3);">Tìm xe...</span>
+  </div>
+  ${logo(36)}
+</div>
+<div style="padding:16px 20px 10px;flex-shrink:0;">
+  <div class="hpills" style="margin-bottom:14px;">${[['Tất cả','all'],['MPV 7 chỗ','mpv'],['Sedan 5 chỗ','sedan'],['Tự động','auto'],['Tiết kiệm','cheap']].map(([l,v])=>`<div class="pill${ST.filterType===v?' on':''}" onclick="ST.filterType='${v}';go('cars')">${l}</div>`).join('')}</div>
+  <div style="display:flex;align-items:center;gap:12px;margin-bottom:8px;">
+    <label style="font-size:12px;color:var(--mu);white-space:nowrap;">Giá tối đa:</label>
+    <input type="range" min="500000" max="1200000" step="50000" value="${ST.filterPrice}" oninput="ST.filterPrice=Number(this.value);document.getElementById('priceVal').textContent=new Intl.NumberFormat('vi-VN').format(this.value)+'đ';" style="flex:1;"/>
+    <span id="priceVal" style="font-size:12px;color:var(--gold);white-space:nowrap; font-weight:700;">${fmt(ST.filterPrice)}</span>
+  </div>
+  <div style="font-size:12px;color:var(--mu);">${fl.length} xe phù hợp</div>
+</div>
+<div class="body" style="padding:10px 20px 24px;">
+  <div style="display:flex;flex-direction:column;gap:16px;">${fl.length?fl.map(c=>carCard(c)).join(''):'<div style="text-align:center;padding:40px 0;color:var(--mu);">Không tìm thấy xe phù hợp</div>'}</div>
+</div>
+${bn_('cars')}`;},
+
+detail:()=>{const c=ST.car;const rent=c.priceWD;return `
+${sb_()}${hdr_('CHI TIẾT XE','back()',`<button class="ibtn" style="font-size:16px;">♡</button>`)}
+<div class="body">
+  <div style="position:relative;height:260px;overflow:hidden;">
+    <img src="${c.img}" alt="${c.name}" style="width:100%;height:100%;object-fit:cover;" onerror="this.style.background='#1a1208'"/>
+    <div style="position:absolute;inset:0;background:linear-gradient(to bottom,rgba(0,0,0,0),rgba(15,16,18,0.8));"></div>
+    <span class="bdg ${c.status==='available'?'bdg-av':'bdg-na'}" style="position:absolute;top:16px;left:16px;font-size:12px;padding:6px 12px;">${c.status==='available'?'Còn trống':'Đang thuê'}</span>
+    <span class="bdg bdg-or" style="position:absolute;top:16px;right:16px;font-size:12px;padding:6px 12px;">${c.discount}</span>
+  </div>
+  <div style="display:flex;gap:10px;padding:14px 20px;overflow-x:auto;border-bottom:0.5px solid var(--bdr);">
+    ${[1,2,3].map(_=>`<div style="width:80px;height:56px;border-radius:10px;overflow:hidden;border:0.5px solid var(--bdr);flex-shrink:0;"><img src="${c.img}" style="width:100%;height:100%;object-fit:cover;opacity:0.7;"/></div>`).join('')}
+  </div>
+  <div style="padding: 20px;">
+    <div style="display:flex; justify-content:space-between; margin-bottom:8px;">
+      <div style="font-size:20px;font-weight:800;color:var(--tx);line-height:1.3;flex:1;margin-right:12px;">${c.name}</div>
+    </div>
+    <div style="font-size:13px;color:var(--mu);margin-bottom:12px;">${c.brand} · ${c.year} · 📍 ${c.location}</div>
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:20px;">
+      <span style="font-size:26px;font-weight:800;color:var(--gold);">${fmt(rent)}</span><span style="font-size:13px;color:var(--mu);">/ngày thường</span>
+      <span style="font-size:13px;color:var(--mu);">⭐${c.rating} · ${c.reviews}đg · ${c.trips}chuyến</span>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:20px;">${[['Năm SX',c.year],['Số chỗ',c.seats+' chỗ'],['Hộp số',c.trans],['Nhiên liệu',c.fuel],['Loại xe',c.type],['Giới hạn km',c.km+'km/ngày']].map(([l,v])=>`<div style="background:var(--card);border-radius:12px;padding:12px 14px;border:0.5px solid var(--bdr);"><div style="font-size:11px;color:var(--mu);text-transform:uppercase;letter-spacing:0.3px;">${l}</div><div style="font-size:14px;font-weight:700;color:var(--tx);margin-top:4px;">${v}</div></div>`).join('')}</div>
+    
+    <div style="font-size:12px;color:var(--mu);font-weight:700;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:12px;">Tính năng nổi bật</div>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px;">${c.tags.map(t=>`<span style="background:var(--card);border:0.5px solid var(--bdr);border-radius:20px;padding:6px 14px;font-size:12px;font-weight:600;color:var(--gold);">✓ ${t}</span>`).join('')}</div>
+    
+    <div style="font-size:14px;color:var(--mu);line-height:1.7;margin-bottom:20px;">${c.desc}</div>
+    <div style="height:0.5px;background:var(--bdr);margin-bottom:20px;"></div>
+    
+    <div style="font-size:12px;color:var(--mu);font-weight:700;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:14px;">Giá thuê chi tiết</div>
+    <div class="crd" style="overflow:hidden;padding:0;margin-bottom:20px;">
+      ${[['Ngày thường',fmt(c.priceWD),'/ngày'],['Cuối tuần',fmt(c.priceWE),'/ngày'],['Lễ / Tết',fmt(c.priceHL),'/ngày'],['Thuê tuần',fmt(c.priceWK),'/tuần'],['Thuê tháng',fmt(c.priceMO),'/tháng']].map(([l,v,u],i)=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:12px 16px;${i>0?'border-top:0.5px solid var(--bdr);':''}"><span style="font-size:13px;color:var(--mu);">${l}</span><div><span style="font-size:14px;font-weight:700;color:${i===0?'var(--gold)':'var(--tx)'};">${v}</span><span style="font-size:11px;color:var(--mu);"> ${u}</span></div></div>`).join('')}
+    </div>
+    
+    <div style="background:rgba(200,169,110,0.08);border-radius:16px;padding:16px;margin-bottom:20px;display:flex;justify-content:space-between;align-items:center;border:0.5px solid rgba(200,169,110,0.2);">
+      <span style="font-size:13px;color:var(--goldl);">Tiền đặt cọc (hoàn sau trả xe)</span>
+      <span style="font-size:16px;font-weight:800;color:var(--gold);">${fmt(c.deposit)}</span>
+    </div>
+    <div style="font-size:12px;color:var(--mu);margin-bottom:6px;">Nguồn tham khảo:</div>
+    <a href="${c.src}" target="_blank" style="font-size:12px;color:var(--bl);word-break:break-all;">${c.src}</a>
+  </div>
+</div>
+<div style="padding:16px 20px;background:var(--surf);border-top:0.5px solid var(--bdr);display:grid;grid-template-columns:1fr 2fr;gap:12px;flex-shrink:0; padding-bottom: calc(16px + env(safe-area-inset-bottom));">
+  <button class="btn btn-d" style="font-size:14px;" onclick="back()">← Quay lại</button>
+  <button class="btn ${c.status==='available'?'btn-g':'btn-d'}" ${c.status==='available'?`onclick="go('date')"`:'disabled style="opacity:0.4;"'}>${c.status==='available'?'Thuê ngay →':'Đang cho thuê'}</button>
+</div>`;},
+
+date:()=>{const now=new Date();const y=ST.calY,m=ST.calM;const fd=new Date(y,m,1).getDay();const dim=new Date(y,m+1,0).getDate();const mns=['Tháng 1','Tháng 2','Tháng 3','Tháng 4','Tháng 5','Tháng 6','Tháng 7','Tháng 8','Tháng 9','Tháng 10','Tháng 11','Tháng 12'];const ts=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;let cells='';for(let i=0;i<fd;i++)cells+='<div></div>';for(let d=1;d<=dim;d++){const ds=`${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;const past=ds<ts;const iS=ds===ST.startDate,iE=ds===ST.endDate;const iB=ST.startDate&&ST.endDate&&ds>ST.startDate&&ds<ST.endDate;let cls='cday';if(past)cls+=' past';else if(iS||iE)cls+=' sel';else if(iB)cls+=' between';cells+=`<div class="${cls}"${!past?` onclick="selDate('${ds}')"`:''}>${d}</div>`;}const days=ST.startDate&&ST.endDate?Math.max(1,Math.ceil((new Date(ST.endDate)-new Date(ST.startDate))/86400000)):0;return `
+${sb_()}${hdr_('Chọn ngày thuê','back()')}
+<div class="body" style="padding:20px;">
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:20px;">
+    ${[['📅 Ngày nhận',ST.startDate||'Chọn ngày'],['📅 Ngày trả',ST.endDate||'Chọn ngày']].map(([l,v],i)=>`<div style="background:${(i===0&&ST.startDate)||(i===1&&ST.endDate)?'rgba(200,169,110,0.1)':'var(--card)'};border-radius:14px;padding:14px;border:${(i===0&&ST.startDate)||(i===1&&ST.endDate)?'1px solid var(--gold)':'0.5px solid var(--bdr)'};">
+      <div style="font-size:11px;color:var(--mu);font-weight:700;margin-bottom:4px;">${l}</div>
+      <div style="font-size:14px;font-weight:700;color:${(i===0&&ST.startDate)||(i===1&&ST.endDate)?'var(--gold)':'rgba(255,255,255,0.3)'};">${v}</div>
+    </div>`).join('')}
+  </div>
+  <div class="crd" style="margin-bottom:20px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+      <button onclick="ST.calM--;if(ST.calM<0){ST.calM=11;ST.calY--}go('date')" style="background:none;border:none;color:var(--gold);font-size:26px;cursor:pointer;width:40px;">‹</button>
+      <span style="font-size:15px;font-weight:700;color:var(--tx);">${mns[m]} ${y}</span>
+      <button onclick="ST.calM++;if(ST.calM>11){ST.calM=0;ST.calY++}go('date')" style="background:none;border:none;color:var(--gold);font-size:26px;cursor:pointer;width:40px;">›</button>
+    </div>
+    <div class="cal-grid" style="margin-bottom:10px;">${['CN','T2','T3','T4','T5','T6','T7'].map(d=>`<div style="text-align:center;font-size:12px;font-weight:700;color:rgba(255,255,255,0.25);padding:4px 0;">${d}</div>`).join('')}</div>
+    <div class="cal-grid" style="gap:4px;">${cells}</div>
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:20px;">
+    ${[['Giờ nhận xe'],['Giờ trả xe']].map(([l])=>`<div><label class="lbl">${l}</label><select class="inp" style="font-size:14px; padding:14px;">${['06:00','07:00','08:00','09:00','10:00','11:00','12:00','13:00','14:00','15:00','16:00','17:00','18:00'].map(t=>`<option${t==='08:00'?' selected':''}>${t}</option>`).join('')}</select></div>`).join('')}
+  </div>
+  ${days>0?`
+  <div style="background:rgba(200,169,110,0.08);border-radius:14px;padding:16px;margin-bottom:16px;display:flex;justify-content:space-between;border:0.5px solid rgba(200,169,110,0.2);">
+    <span style="font-size:14px;color:var(--goldl);">Tổng số ngày</span><span style="font-size:16px;font-weight:800;color:var(--gold);">${days} ngày</span>
+  </div>
+  <div class="crd" style="margin-bottom:20px;">
+    <div style="font-size:12px;color:var(--mu);">Ước tính tiền thuê</div>
+    <div style="font-size:22px;font-weight:800;color:var(--gold);margin-top:6px;">${fmt(ST.car.priceWD*days)}</div>
+    <div style="font-size:11px;color:var(--mu);margin-top:4px;">Chưa bao gồm cọc và phụ phí</div>
+  </div>`:`<div class="crd" style="text-align:center;padding:24px;margin-bottom:20px;"><div style="font-size:14px;color:var(--mu);">Chọn ngày nhận và ngày trả để tiếp tục</div></div>`}
+</div>
+<div style="padding:16px 20px;background:var(--surf);border-top:0.5px solid var(--bdr);flex-shrink:0; padding-bottom: calc(16px + env(safe-area-inset-bottom));">
+  <button class="btn btn-g" onclick="ST.days=${days>0?days:2};go('loc')" ${days>0?'':'disabled'}>${days>0?'Xác nhận ngày →':'Vui lòng chọn ngày'}</button>
+</div>`;},
+
+loc:()=>{const opts=[{id:'depot',ic:'🏢',t:'Nhận tại văn phòng PTNV AUTO',s:'Q. Bình Thạnh, TP. HCM',fee:0},{id:'home',ic:'🏠',t:'Giao tận nhà / khách sạn',s:'Nội thành TP. HCM (<10km)',fee:100000},{id:'airport',ic:'✈️',t:'Giao tại Sân bay Tân Sơn Nhất',s:'Phí cố định 200.000đ/chiều',fee:200000},{id:'far',ic:'📍',t:'Giao vùng xa (>10km)',s:'Tùy khoảng cách 200–300.000đ',fee:250000}];return `
+${sb_()}${hdr_('Điểm giao / nhận xe','back()')}
+<div class="body" style="padding:20px;">
+  <div style="font-size:14px;color:var(--mu);margin-bottom:20px;">Chọn địa điểm nhận và trả xe của bạn</div>
+  ${opts.map(o=>`<div class="ropt${ST.loc===o.id?' on':''}" onclick="ST.loc='${o.id}';ST.locFee=${o.fee};go('loc')">
+    <span style="font-size:28px;flex-shrink:0;">${o.ic}</span>
+    <div style="flex:1;"><div style="font-size:14px;font-weight:700;color:var(--tx);margin-bottom:4px;">${o.t}</div><div style="font-size:12px;color:var(--mu);">${o.s}</div></div>
+    <div style="text-align:right;"><div style="font-size:13px;font-weight:700;color:${o.fee===0?'#2ecb89':'var(--gold)'};">${o.fee===0?'Miễn phí':fmt(o.fee)+'/chiều'}</div><div class="rdot${ST.loc===o.id?' on':''}" style="margin-top:6px;margin-left:auto;"></div></div>
+  </div>`).join('')}
+  ${ST.loc==='home'||ST.loc==='far'?`<div style="margin:12px 0 20px;"><input class="inp" placeholder="Nhập địa chỉ nhận xe..." style="margin-bottom:12px; padding:14px;"/><input class="inp" placeholder="Địa chỉ trả xe (nếu khác)..." style="padding:14px;"/></div>`:''}
+  
+  <div style="background:var(--card);border-radius:18px;border:0.5px solid var(--bdr);height:120px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px;cursor:pointer;margin-bottom:20px;">
+    <span style="font-size:32px;">📍</span>
+    <div style="font-size:14px;color:var(--mu);">${opts.find(o=>o.id===ST.loc)?.t||'Chọn địa điểm'}</div>
+    <div style="font-size:12px;color:rgba(255,255,255,0.2);">Nhấn để mở bản đồ</div>
+  </div>
+  <div class="crd" style="margin-bottom:20px;">
+    <div style="font-size:12px;color:var(--mu);font-weight:700;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:14px;">Tóm tắt đặt xe</div>
+    <div class="prow"><span class="pr-l">Xe</span><span class="pr-v">${ST.car.short}</span></div>
+    <div class="prow"><span class="pr-l">Số ngày</span><span class="pr-v">${ST.days} ngày</span></div>
+    <div class="prow"><span class="pr-l">Phí giao xe (×2 chiều)</span><span class="pr-v" style="color:${ST.locFee===0?'#2ecb89':'var(--gold)'};">${ST.locFee===0?'Miễn phí':fmt(ST.locFee*2)}</span></div>
+  </div>
+</div>
+<div style="padding:16px 20px;background:var(--surf);border-top:0.5px solid var(--bdr);flex-shrink:0; padding-bottom: calc(16px + env(safe-area-inset-bottom));">
+  <button class="btn btn-g" onclick="go('voucher')">Chọn mã giảm giá →</button>
+</div>`;},
+
+voucher:()=>{const rent=ST.car.priceWD*ST.days;const svcFee=150000;const delFee=ST.locFee*2;const sub=rent+svcFee+delFee;const disc=voucherDiscount(sub);return `
+${sb_()}${hdr_('Mã giảm giá','back()')}
+<div class="body" style="padding:20px;">
+  <div style="font-size:14px;color:var(--mu);margin-bottom:20px;">Chọn mã ưu đãi cho đơn thuê của bạn</div>
+  <div class="ropt${ST.voucher===''?' on':''}" onclick="ST.voucher='';go('voucher')">
+    <div style="flex:1;"><div style="font-size:14px;font-weight:700;color:var(--tx);">Không dùng ưu đãi</div><div style="font-size:12px;color:var(--mu);margin-top:4px;">Giữ nguyên giá gốc của đơn thuê</div></div>
+    <div class="rdot${ST.voucher===''?' on':''}"></div>
+  </div>
+  ${VOUCHERS.map(v=>`
+  <div class="ropt${ST.voucher===v.code?' on':''}" onclick="ST.voucher='${v.code}';go('voucher')" style="align-items:flex-start;">
+    <div style="flex:1;">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px;">
+        <span style="background:rgba(200,169,110,0.15);color:var(--gold);font-size:12px;font-weight:800;padding:4px 10px;border-radius:6px;border:1px dashed var(--goldd);">${v.code}</span>
+        <span style="font-size:14px;font-weight:700;color:var(--tx);">${v.title}</span>
+      </div>
+      <div style="font-size:12px;color:var(--mu); line-height:1.5;">${v.desc}</div>
+      ${sub>=v.min?`<div style="font-size:12px;color:#2ecb89;margin-top:6px; font-weight:600;">✓ Bạn đủ điều kiện · Tiết kiệm: ${fmt(Math.round(sub*v.value/100))}</div>`:`<div style="font-size:12px;color:var(--rd);margin-top:6px;">✗ Cần đơn tối thiểu ${fmt(v.min)}</div>`}
+    </div>
+    <div class="rdot${ST.voucher===v.code?' on':''}" style="flex-shrink:0; margin-top:5px;"></div>
+  </div>`).join('')}
+  <div class="crd" style="margin-top:20px;">
+    <div style="font-size:12px;color:var(--mu);font-weight:700;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:12px;">Tóm tắt chi phí</div>
+    <div class="prow"><span class="pr-l">Tiền thuê (${ST.days} ngày)</span><span class="pr-v">${fmt(rent)}</span></div>
+    <div class="prow"><span class="pr-l">Phí dịch vụ</span><span class="pr-v">${fmt(svcFee)}</span></div>
+    <div class="prow"><span class="pr-l">Phí giao xe</span><span class="pr-v" style="color:${delFee===0?'#2ecb89':'var(--tx)'};">${delFee===0?'Miễn phí':fmt(delFee)}</span></div>
+    ${disc>0?`<div class="prow"><span class="pr-l">Giảm giá (${ST.voucher})</span><span class="pr-v" style="color:#2ecb89;">- ${fmt(disc)}</span></div>`:''}
+    <div style="border-top:1px solid var(--bdr);margin-top:8px;padding-top:14px;display:flex;justify-content:space-between;align-items:center;">
+      <span style="font-size:15px;font-weight:700;color:var(--tx);">Tổng tiền thuê</span>
+      <span style="font-size:20px;font-weight:800;color:var(--gold);">${fmt(sub-disc)}</span>
+    </div>
+  </div>
+</div>
+<div style="padding:16px 20px;background:var(--surf);border-top:0.5px solid var(--bdr);flex-shrink:0; padding-bottom: calc(16px + env(safe-area-inset-bottom));">
+  <button class="btn btn-g" onclick="go('price')">Xem bảng giá đầy đủ →</button>
+</div>`;},
+
+price:()=>{const c=ST.car;const rent=c.priceWD*ST.days;const svcFee=150000;const delFee=ST.locFee*2;const sub=rent+svcFee+delFee;const disc=voucherDiscount(sub);const tot=sub-disc+c.deposit;return `
+${sb_()}${hdr_('Bảng giá chi tiết','back()')}
+<div class="body" style="padding:20px;">
+  <div style="background:var(--surf);border-radius:16px;padding:16px;display:flex;align-items:center;gap:14px;margin-bottom:20px;border:0.5px solid var(--bdr);">
+    <img src="${c.img}" style="width:84px;height:60px;object-fit:cover;border-radius:10px;" onerror="this.style.display='none'"/>
+    <div><div style="font-size:15px;font-weight:700;color:var(--tx);">${c.name}</div><div style="font-size:13px;color:var(--mu);margin-top:4px;">${ST.days} ngày · ${c.seats} chỗ · ${c.trans}</div></div>
+  </div>
+  <div class="crd" style="padding:0;overflow:hidden;margin-bottom:20px;">
+    ${[['Tiền thuê ('+ST.days+' ngày)',fmt(rent)],['Phí dịch vụ',fmt(svcFee)],['Phí giao xe (×2 chiều)',delFee===0?'Miễn phí':fmt(delFee)],disc>0?['Giảm giá ('+ST.voucher+')',`- ${fmt(disc)}`]:null,['Tổng tiền thuê',fmt(sub-disc)]].filter(Boolean).map(([l,v],i,arr)=>`<div style="display:flex;justify-content:space-between;padding:14px 16px;${i>0?'border-top:0.5px solid var(--bdr);':''}${i===arr.length-1?'background:rgba(200,169,110,0.06);':''}"><span style="font-size:13px;color:${i===arr.length-1?'var(--goldl)':'var(--mu)'};">${l}</span><span style="font-size:${i===arr.length-1?'16':'13'}px;font-weight:700;color:${v.includes('-')?'#2ecb89':i===arr.length-1?'var(--gold)':'var(--tx)'};">${v}</span></div>`).join('')}
+  </div>
+  <div style="background:rgba(46,203,137,0.08);border-radius:16px;padding:16px;margin-bottom:20px;border:0.5px solid rgba(46,203,137,0.2);display:flex;justify-content:space-between;align-items:center;">
+    <div><div style="font-size:14px;font-weight:700;color:#2ecb89;">Tiền đặt cọc</div><div style="font-size:11px;color:var(--mu);margin-top:4px;">Hoàn trong 24h sau khi trả xe</div></div>
+    <span style="font-size:18px;font-weight:800;color:#2ecb89;">${fmt(c.deposit)}</span>
+  </div>
+  <div style="font-size:12px;color:var(--mu);font-weight:700;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:12px;">Phụ phí tham khảo</div>
+  <div class="crd" style="padding:0;overflow:hidden;margin-bottom:20px;">
+    ${SURCHARGES.map(([l,v],i)=>`<div style="display:flex;justify-content:space-between;align-items:flex-start;padding:10px 16px;${i>0?'border-top:0.5px solid var(--bdr);':''}"><span style="font-size:12px;color:var(--mu);flex:1;margin-right:10px;line-height:1.5;">${l}</span><span style="font-size:12px;font-weight:600;color:var(--tx);text-align:right;">${v}</span></div>`).join('')}
+  </div>
+  <div style="background:rgba(200,169,110,0.08);border-radius:16px;padding:18px;margin-bottom:20px;border:0.5px solid rgba(200,169,110,0.2);display:flex;justify-content:space-between;align-items:center;">
+    <span style="font-size:14px;font-weight:700;color:var(--goldl);">Tổng thanh toán hôm nay</span>
+    <span style="font-size:22px;font-weight:800;color:var(--gold);">${fmt(tot)}</span>
+  </div>
+</div>
+<div style="padding:16px 20px;background:var(--surf);border-top:0.5px solid var(--bdr);display:grid;grid-template-columns:1fr 2fr;gap:12px;flex-shrink:0; padding-bottom: calc(16px + env(safe-area-inset-bottom));">
+  <button class="btn btn-d" style="font-size:14px;" onclick="back()">← Quay lại</button>
+  <button class="btn btn-g" onclick="go('doc')">Tải giấy tờ →</button>
+</div>`;},
+
+doc:()=>{
+  const docs=[{k:'cccd',ic:'🪪',t:'CCCD / Hộ chiếu',s:'Định dạng JPG, PNG hoặc PDF'},{k:'license',ic:'🚗',t:'Giấy phép lái xe',s:'Bằng lái còn hiệu lực'},{k:'selfie',ic:'📷',t:'Ảnh selfie xác thực',s:'Khuôn mặt rõ ràng, đủ sáng'}];
+  const all=docs.every(d=>ST.uploads[d.k] !== null);
+  return `
+${sb_()}${hdr_('Tải giấy tờ','back()')}
+<div class="body" style="padding:20px;">
+  <div class="crd" style="margin-bottom:20px;background:rgba(103,169,255,0.06);border-color:rgba(103,169,255,0.2);display:flex;gap:12px;">
+    <span style="font-size: 18px;">📋</span><div style="font-size:13px;color:var(--mu);line-height:1.6;">Tải lên giấy tờ hợp lệ để xác minh danh tính. Nếu đã tải ở bước đăng ký thì hình ảnh sẽ tự động hiển thị. (Bắt buộc)</div>
+  </div>
+  ${docs.map(d=>`
+  <div class="upbox ${ST.uploads[d.k]?'done':''}" onclick="triggerFile('f_doc_${d.k}')" style="border-color:${ST.uploads[d.k]?'#2ecb89':'var(--bdr2)'};">
+    ${ST.uploads[d.k] ? `<img src="${ST.uploads[d.k]}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0.3;"/>` : ''}
+    <div style="position:relative; z-index:2;">
+      ${ST.uploads[d.k] ? `<div style="background:#2ecb89; color:#fff; width:36px; height:36px; border-radius:8px; display:flex; align-items:center; justify-content:center; font-size:20px; margin:0 auto 10px;">✓</div>` : `<div style="font-size:36px;margin-bottom:10px;">${d.ic}</div>`}
+      <div style="font-size:15px;font-weight:700;color:${ST.uploads[d.k]?'#2ecb89':'var(--tx)'};margin-bottom:6px;">${d.t}</div>
+      <div style="font-size:12px;color:var(--mu);margin-bottom:${ST.uploads[d.k]?0:'12px'};">${ST.uploads[d.k]?'Đã tải lên thành công ✓':d.s}</div>
+      ${!ST.uploads[d.k]?`<div style="border:1px solid var(--gold);border-radius:20px;padding:6px 24px;display:inline-block;font-size:12px;font-weight:700;color:var(--gold);">+ Tải ảnh lên</div>`:''}
+    </div>
+    <input type="file" id="f_doc_${d.k}" style="display:none" accept="image/*" onchange="handleFile(event, 'kyc', '${d.k}', 'doc')">
+  </div>`).join('')}
+  <div class="crd" style="margin-top:10px;">
+    ${docs.map((d,i)=>`<div style="display:flex;justify-content:space-between;padding:10px 0;${i>0?'border-top:0.5px solid var(--bdr);':''}"><span style="font-size:13px;color:var(--mu);">${d.t}</span><span class="bdg ${ST.uploads[d.k]?'bdg-av':'bdg-na'}" style="font-size:11px; padding:4px 10px;">${ST.uploads[d.k]?'✓ Xong':'Chưa'}</span></div>`).join('')}
+  </div>
+</div>
+<div style="padding:16px 20px;background:var(--surf);border-top:0.5px solid var(--bdr);flex-shrink:0; padding-bottom: calc(16px + env(safe-area-inset-bottom));">
+  <button class="btn btn-g" onclick="go('pay')" ${all?'':'disabled'}>${all?'Sang thanh toán →':`Cần tải ${docs.filter(d=>!ST.uploads[d.k]).length} ảnh giấy tờ`}</button>
+</div>`;},
+
+pay:()=>{
+  const c=ST.car;const rent=c.priceWD*ST.days;const svcFee=150000;const delFee=ST.locFee*2;const sub=rent+svcFee+delFee;const disc=voucherDiscount(sub);const tot=sub-disc+c.deposit;
+  
+  const ms=[
+    {id:'momo',ic:'<img src="https://cdn.haitrieu.com/wp-content/uploads/2022/10/Logo-MoMo-Square.png" style="width:28px;height:28px;object-fit:contain; border-radius:6px;"/>',n:'Ví MoMo',s:'Ví điện tử phổ biến nhất'},
+    {id:'visa',ic:'<div style="background:#fff; width:30px; height:22px; border-radius:4px; display:flex; align-items:center; justify-content:center; overflow:hidden;"><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/0/04/Visa.svg/800px-Visa.svg.png" style="width:24px;object-fit:contain;"/></div>',n:'Thẻ Visa / MasterCard',s:'Thanh toán thẻ quốc tế'},
+    {id:'bank',ic:'<span style="font-size:24px;">🏦</span>',n:'Chuyển khoản ngân hàng',s:'VCB · TCB · ACB · MB Bank'},
+    {id:'zalo',ic:'<img src="https://cdn.haitrieu.com/wp-content/uploads/2022/10/Logo-ZaloPay-Square.png" style="width:28px;height:28px;object-fit:contain; border-radius:6px;"/>',n:'ZaloPay',s:'Thanh toán qua Zalo'},
+    {id:'vnpay',ic:'<img src="https://cdn.haitrieu.com/wp-content/uploads/2022/10/Logo-VNPAY-QR-1.png" style="width:28px;height:28px;object-fit:contain; border-radius:4px;"/>',n:'VNPay QR',s:'Quét mã QR thanh toán ngay'}
+  ];
+  return `
+${sb_()}${hdr_('Đặt cọc & Thanh toán','back()')}
+<div class="body" style="padding:20px;">
+  <!-- Thêm Logo Công Ty vào Bảng tóm tắt thanh toán -->
+  <div style="background:rgba(200,169,110,0.08);border-radius:18px;padding:22px;margin-bottom:24px;text-align:center;border:0.5px solid rgba(200,169,110,0.2);">
+    <div style="display:flex; justify-content:center; margin-bottom:12px;">${logo(46)}</div>
+    <div style="font-size:13px;color:var(--goldl);margin-bottom:8px;">Tổng thanh toán hôm nay</div>
+    <div style="font-size:32px;font-weight:800;color:var(--gold);">${fmt(tot)}</div>
+    <div style="font-size:12px;color:var(--mu);margin-top:8px;">Bao gồm cọc ${fmt(c.deposit)} (hoàn sau trả xe)</div>
+    <div style="background:var(--card);border-radius:12px;padding:14px;margin-top:16px;text-align:left;">
+      ${[['Tiền thuê '+ST.days+' ngày',rent],['Phí dịch vụ',svcFee],['Phí giao xe',delFee],disc>0?['Giảm giá',-disc]:null,['Tiền cọc',c.deposit]].filter(Boolean).map(([l,v])=>`<div style="display:flex;justify-content:space-between;font-size:13px;padding:5px 0;"><span style="color:var(--mu);">${l}</span><span style="color:var(--tx);font-weight:600;">${v===0?'Miễn phí':fmt(v)}</span></div>`).join('')}
+    </div>
+  </div>
+  <div style="font-size:12px;color:var(--mu);font-weight:700;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:14px;">Phương thức thanh toán</div>
+  
+  ${ms.map(m=>`<div class="ropt${ST.payMethod===m.id?' on':''}" onclick="ST.payMethod='${m.id}';go('pay')">
+    <div style="width:36px; height:36px; display:flex; align-items:center; justify-content:center; flex-shrink:0;">${m.ic}</div>
+    <div style="flex:1;"><div style="font-size:14px;font-weight:700;color:var(--tx);">${m.n}</div><div style="font-size:12px;color:var(--mu);margin-top:3px;">${m.s}</div></div>
+    <div class="rdot${ST.payMethod===m.id?' on':''}"></div>
+  </div>`).join('')}
+
+  ${ST.payMethod==='bank'?`<div style="background:rgba(103,169,255,0.06);border-radius:14px;padding:16px;margin-top:8px;border:0.5px solid rgba(103,169,255,0.2);">
+    <div style="font-size:12px;color:var(--bl);font-weight:700;text-transform:uppercase;margin-bottom:12px;">Thông tin chuyển khoản</div>
+    ${[['Ngân hàng','Vietcombank'],['Số tài khoản','1234 5678 9012'],['Chủ TK','PTNV AUTO CO., LTD.'],['Nội dung','PTNV'+Date.now().toString().slice(-6)]].map(([l,v])=>`<div style="display:flex;justify-content:space-between;padding:6px 0;border-top:0.5px solid rgba(103,169,255,0.1);"><span style="font-size:12px;color:var(--mu);">${l}</span><span style="font-size:13px;font-weight:700;color:var(--tx);">${v}</span></div>`).join('')}
+  </div>`:''}
+  <div style="font-size:12px;color:var(--mu);line-height:1.6;margin:20px 0; text-align:center;">🔒 Bảo mật SSL 256-bit. Tiền cọc hoàn trong 24h sau khi trả xe.</div>
+</div>
+<div style="padding:16px 20px;background:var(--surf);border-top:0.5px solid var(--bdr);flex-shrink:0; padding-bottom: calc(16px + env(safe-area-inset-bottom));">
+  <button class="btn btn-g" onclick="go('contract')">Xem hợp đồng & Ký →</button>
+</div>`;},
+
+contract:()=>{const c=ST.car;return `
+${sb_()}${hdr_('Hợp đồng điện tử','back()')}
+<div class="body" style="padding:20px;">
+  <div class="crd" style="margin-bottom:20px;">
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;padding-bottom:16px;border-bottom:0.5px solid var(--bdr);">${logo(46)}<div><div style="font-size:14px;font-weight:800;color:var(--tx); letter-spacing:0.5px;">HỢP ĐỒNG THUÊ XE</div><div style="font-size:11px;color:var(--mu);margin-top:2px;">PTNV AUTO CO., LTD.</div></div></div>
+    ${[['Xe thuê',c.name],['Số ngày thuê',ST.days+' ngày'],['Địa điểm nhận',ST.loc==='depot'?'Văn phòng PTNV AUTO':ST.loc==='airport'?'Sân bay TSN':'Giao tận nơi'],['Tiền thuê',fmt(c.priceWD*ST.days)],['Tiền cọc',fmt(c.deposit)]].map(([l,v])=>`<div style="display:flex;justify-content:space-between;padding:8px 0;font-size:13px;"><span style="color:var(--mu);">${l}</span><span style="color:var(--tx);font-weight:600;">${v}</span></div>`).join('')}
+  </div>
+  <div class="crd" style="margin-bottom:20px;">
+    <div style="font-size:13px;color:var(--mu);font-weight:700;text-transform:uppercase;margin-bottom:12px;">Điều khoản & Điều kiện</div>
+    <div style="font-size:13px;color:var(--mu);line-height:2;">
+      1. Bên thuê phải xuất trình CCCD và bằng lái gốc khi nhận xe.<br>
+      2. Không để người chưa đăng ký lái xe khi thuê.<br>
+      3. Không dùng xe cho mục đích vi phạm pháp luật.<br>
+      4. Báo ngay cho PTNV AUTO khi xảy ra tai nạn.<br>
+      5. Hoàn cọc trong 24h sau khi kiểm tra xe hoàn tất.
+    </div>
+  </div>
+  
+  <div style="background:rgba(200,169,110,0.08);border-radius:14px;padding:20px;margin-bottom:20px;border:1px solid rgba(200,169,110,0.3);">
+    <div style="display:flex;align-items:flex-start;gap:14px;">
+      <input type="checkbox" id="agreeChk" ${ST.contractAgreed ? 'checked' : ''} style="width:26px;height:26px;accent-color:var(--gold);cursor:pointer;flex-shrink:0; margin-top:2px;" onchange="ST.contractAgreed=this.checked; go('contract');"/>
+      <label for="agreeChk" style="font-size:14px;color:var(--goldl);line-height:1.6;cursor:pointer;font-weight:600;">Tôi đã đọc và đồng ý với toàn bộ điều khoản hợp đồng thuê xe này.</label>
+    </div>
+  </div>
+  
+  <div style="background:var(--card);border-radius:14px;border:1.5px dashed var(--bdr2);height:80px;display:flex;align-items:center;justify-content:center;margin-bottom:20px;">
+    <div style="font-size:14px;color:var(--mu);">✍️ Ký tên điện tử tại đây</div>
+  </div>
+</div>
+<div style="padding:16px 20px;background:var(--surf);border-top:0.5px solid var(--bdr);flex-shrink:0; padding-bottom: calc(16px + env(safe-area-inset-bottom));">
+  <button class="btn btn-g" onclick="ST.bookingDone=true;go('confirm')" ${ST.contractAgreed ? '' : 'disabled'}>✅ Xác nhận đặt xe</button>
+</div>`;},
+
+confirm:()=>{const c=ST.car;const code='PTNV-2026-'+Math.floor(100+Math.random()*900);const rent=c.priceWD*ST.days;const svcFee=150000;const delFee=ST.locFee*2;const sub=rent+svcFee+delFee;const disc=voucherDiscount(sub);return `
+${sb_()}
+<div class="body" style="padding:24px 20px; display:flex; flex-direction:column; justify-content:center;">
+  <div style="text-align:center;margin-bottom:30px;">
+    <div style="font-size:60px;margin-bottom:20px;">✅</div>
+    <div style="display:flex;justify-content:center;margin-bottom:20px;">${logo(80)}</div>
+    <div style="font-size:26px;font-weight:800;color:var(--tx);margin:12px 0 8px;">Đặt xe thành công!</div>
+    <div style="font-size:14px;color:var(--mu);">PTNV AUTO xác nhận đơn thuê của bạn</div>
+  </div>
+  <div class="crd" style="margin-bottom:20px;text-align:center;background:rgba(200,169,110,0.06);border-color:var(--gold);">
+    <div style="font-size:12px;color:var(--mu);margin-bottom:6px;">Mã đặt xe</div>
+    <div style="font-size:26px;font-weight:800;letter-spacing:4px;color:var(--gold);">${code}</div>
+  </div>
+  <div style="background:var(--surf);border-radius:16px;padding:16px;margin-bottom:20px;border:0.5px solid var(--bdr);">
+    <img src="${c.img}" style="width:100%;height:130px;object-fit:cover;border-radius:12px;margin-bottom:14px;" onerror="this.style.display='none'"/>
+    <div style="font-size:13px;color:var(--mu);line-height:2;">🚗 ${c.name}<br>📅 ${ST.days} ngày thuê<br>💰 ${fmt(sub-disc)} (đã giảm ${disc>0?fmt(disc):'0đ'})<br>🏦 Cọc: ${fmt(c.deposit)}<br>📍 ${ST.loc==='depot'?'Nhận tại văn phòng':ST.loc==='airport'?'Sân bay TSN':'Giao tận nơi'}${ST.voucher?`<br>🎫 Mã: ${ST.voucher}`:''}</div>
+  </div>
+  <div class="crd" style="margin-bottom:24px;">
+    <div style="font-size:12px;color:var(--mu);font-weight:700;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:10px;">⏰ Thông báo nhắc lịch</div>
+    <div style="font-size:13px;color:var(--mu);line-height:1.9;">• Nhắc trước 24 giờ khi nhận xe<br>• Nhắc trước 2 giờ khi nhận xe<br>• Hotline hỗ trợ: <b style="color:var(--tx);">0909 123 456</b></div>
+  </div>
+  <div style="font-size:13px;color:var(--gold);font-style:italic;text-align:center;margin-bottom:24px;">"Vươn xa mọi hành trình cùng PTNV AUTO"</div>
+  <button class="btn btn-g" style="margin-bottom:12px;" onclick="go('active')">Bắt đầu hành trình →</button>
+  <button class="btn btn-d" onclick="go('home')">Về trang chủ</button>
+</div>`;},
+
+active:()=>{const c=ST.car;return `
+${sb_()}${hdr_('Đơn thuê hiện tại','go("home")')}
+<div class="body" style="padding:20px;">
+  <div style="background:var(--surf);border-radius:18px;overflow:hidden;margin-bottom:20px;border:1px solid var(--bdr);"><div style="position:relative;height:180px;"><img src="${c.img}" style="width:100%;height:100%;object-fit:cover;" onerror="this.style.background='#1a1208'"/><div style="position:absolute;inset:0;background:linear-gradient(to bottom,rgba(0,0,0,0.1),rgba(15,16,18,0.8));"></div><span class="bdg bdg-av" style="position:absolute;top:14px;left:14px;">Đang thuê</span></div><div style="padding:16px;"><div style="font-size:18px;font-weight:700;color:var(--tx);margin-bottom:6px;">${c.name}</div><div style="font-size:12px;color:var(--mu);">Mã đơn: PTNV-2026-001</div></div></div>
+  <div class="crd" style="margin-bottom:20px;">
+    <div style="display:flex;justify-content:space-between;margin-bottom:12px;align-items:center;"><div style="font-size:13px;font-weight:700;color:var(--gold);">Thời gian còn lại</div><div style="font-size:24px;font-weight:800;color:var(--tx);">18:24:36</div></div>
+    <div style="background:var(--card);border-radius:6px;height:6px;margin-bottom:16px;overflow:hidden;"><div style="width:62%;height:100%;background:var(--gold);border-radius:6px;"></div></div>
+    ${[['Ngày nhận','21/04/2026 08:00'],['Ngày trả','23/04/2026 08:00'],['Số km hiện tại','284 km'],['Giới hạn còn lại','116 km']].map(([l,v])=>`<div class="prow"><span class="pr-l">${l}</span><span class="pr-v">${v}</span></div>`).join('')}
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:24px;">
+    ${[['📞','Hỗ trợ CSKH lỗi app', 'go("chat")'],['⚠️','Báo cáo sự cố khẩn', 'go("chat")']].map(([ic,t,fn])=>`<button class="btn btn-d" style="padding:16px 10px;display:flex;flex-direction:column;align-items:center;gap:8px;" onclick="${fn}"><span style="font-size:30px;">${ic}</span><span style="font-size:13px; text-align:center;">${t}</span></button>`).join('')}
+  </div>
+  <button class="btn btn-g" style="margin-bottom:14px; padding:16px;" onclick="go('handover')">📸 Lập Biên Bản Nhận Xe</button>
+  <button class="btn btn-o" style="padding:16px;" onclick="go('return')">🔄 Lập Biên Bản Trả Xe</button>
+</div>
+${bn_('active')}`;},
+
+handover:()=>{
+  const items=[
+    {k:'ext',t:'Ngoại thất xe',s:'Kiểm tra xước, móp, vỡ đèn'},
+    {k:'int',t:'Nội thất xe',s:'Kiểm tra ghế, taplo, thảm sàn'},
+    {k:'km',t:'Số km ban đầu',s:'Ghi nhận odometer: 42.856 km'},
+    {k:'fuel',t:'Mức nhiên liệu',s:'Kiểm tra mức xăng: 3/4 bình'},
+    {k:'tire',t:'Lốp xe & Áp suất',s:'4 bánh + lốp dự phòng'},
+    {k:'acc',t:'Phụ kiện đi kèm',s:'Bật lửa, sạc xe, bộ dụng cụ'}
+  ];
+  const photos=[{k:'front',n:'Đầu xe'},{k:'back',n:'Đuôi xe'},{k:'left',n:'Hông trái'},{k:'right',n:'Hông phải'}];
+  
+  const chkCount = items.filter(i=>ST.chk[i.k]).length;
+  const photoCount = photos.filter(p=>ST.handoverPhotos[p.k]).length;
+  const allChecked = chkCount === items.length;
+  const allPhotos = photoCount === photos.length;
+  const ready = allChecked && allPhotos;
+  
+  return `
+${sb_()}${hdr_('Biên bản nhận xe','back()')}
+<div class="body" style="padding:20px;">
+  <div class="crd" style="margin-bottom:20px;background:rgba(200,169,110,0.08);border-color:var(--gold);">
+    <div style="font-size:13px;color:var(--goldl);line-height:1.6;">📸 Yêu cầu bắt buộc: Vui lòng <b>tích đủ ${items.length} hạng mục</b> và <b>tải đủ 4 ảnh</b> góc xe để bắt đầu hành trình.</div>
+  </div>
+  
+  <div class="crd" style="padding:0 16px;margin-bottom:24px;">
+    ${items.map((item,i)=>`<div style="display:flex;align-items:center;gap:14px;padding:16px 0;${i>0?'border-top:0.5px solid var(--bdr);':''}">
+      <div class="chkbox${ST.chk[item.k]?' on':''}" onclick="ST.chk['${item.k}']=!ST.chk['${item.k}'];go('handover');">${ST.chk[item.k]?`<svg width="14" height="14" viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3" stroke="#0f1012" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>`:''}</div>
+      <div style="flex:1;"><div style="font-size:14px;font-weight:700;color:${ST.chk[item.k]?'#2ecb89':'var(--tx)'};">${item.t}</div><div style="font-size:12px;color:var(--mu);margin-top:4px;">${item.s}</div></div>
+      ${ST.chk[item.k]?`<div style="background:#2ecb89; color:#fff; width:24px; height:24px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:12px;">✓</div>`:''}
+    </div>`).join('')}
+  </div>
+  
+  <div style="font-size:14px;color:var(--tx);font-weight:700;margin-bottom:12px;">Ảnh hiện trạng xe (Bắt buộc)</div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:24px;">
+    ${photos.map(p=>`
+    <div class="photo-slot ${ST.handoverPhotos[p.k]?'done':''}" onclick="triggerFile('ho_${p.k}')">
+      ${ST.handoverPhotos[p.k] ? `<img src="${ST.handoverPhotos[p.k]}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0.6;"/>` : `<div style="font-size:26px;margin-bottom:8px;">📷</div>`}
+      <div style="font-size:13px;color:var(--tx);position:relative;z-index:2;font-weight:700; background:rgba(0,0,0,0.5); display:inline-block; padding:2px 8px; border-radius:10px;">${p.n}</div>
+      <input type="file" id="ho_${p.k}" style="display:none" accept="image/*" onchange="handleFile(event, 'handover', '${p.k}', 'handover')">
+    </div>`).join('')}
+  </div>
+  
+  <div style="background:var(--card);border-radius:14px;padding:16px;border:1px solid var(--bdr);">
+    <div style="display:flex;justify-content:space-between;font-size:13px;align-items:center;margin-bottom:10px;"><span style="color:var(--mu);">Mục đã kiểm tra</span><span style="font-weight:700;color:${allChecked?'#2ecb89':'var(--gold)'};">${chkCount}/${items.length} hạng mục</span></div>
+    <div style="display:flex;justify-content:space-between;font-size:13px;align-items:center;"><span style="color:var(--mu);">Ảnh đã tải</span><span style="font-weight:700;color:${allPhotos?'#2ecb89':'var(--gold)'};">${photoCount}/${photos.length} ảnh</span></div>
+  </div>
+</div>
+<div style="padding:16px 20px; flex-shrink:0;">
+  <button class="btn btn-g" onclick="go('active')" ${ready?'':'disabled'}>${ready?'✅ Bắt đầu chuyến đi':'Hoàn thành đánh giá & tải ảnh'}</button>
+</div>`;},
+
+return:()=>{
+  const items=[
+    {k:'re',t:'Ngoại thất xe',s:'So sánh biên bản nhận'},
+    {k:'ri',t:'Nội thất xe',s:'Không để quên đồ'},
+    {k:'rk',t:'Số km trả xe',s:'Ghi nhận Odo mới nhất'},
+    {k:'rf',t:'Nhiên liệu',s:'Đổ đầy bình như lúc nhận'},
+    {k:'rd',t:'Kiểm tra hư hỏng',s:'Không phát sinh'},
+    {k:'rc',t:'Vệ sinh xe',s:'Sạch sẽ như lúc nhận'}
+  ];
+  const photos=[{k:'front',n:'Đầu xe'},{k:'back',n:'Đuôi xe'},{k:'left',n:'Hông trái'},{k:'right',n:'Hông phải'}];
+  
+  const chkCount = items.filter(i=>ST.retChk[i.k]).length;
+  const photoCount = photos.filter(p=>ST.returnPhotos[p.k]).length;
+  const allChecked = chkCount === items.length;
+  const allPhotos = photoCount === photos.length;
+  const ready = allChecked && allPhotos;
+  
+  return `
+${sb_()}${hdr_('Biên bản hoàn trả xe','back()')}
+<div class="body" style="padding:20px;">
+  <div class="crd" style="padding:0 16px;margin-bottom:24px;">
+    ${items.map((item,i)=>`<div style="display:flex;align-items:center;gap:14px;padding:16px 0;${i>0?'border-top:0.5px solid var(--bdr);':''}">
+      <div class="chkbox${ST.retChk[item.k]?' on':''}" onclick="ST.retChk['${item.k}']=!ST.retChk['${item.k}'];go('return');">${ST.retChk[item.k]?`<svg width="14" height="14" viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3" stroke="#0f1012" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>`:''}</div>
+      <div style="flex:1;"><div style="font-size:14px;font-weight:700;color:${ST.retChk[item.k]?'#2ecb89':'var(--tx)'};">${item.t}</div><div style="font-size:12px;color:var(--mu);margin-top:4px;">${item.s}</div></div>
+      ${ST.retChk[item.k]?`<div style="background:#2ecb89; color:#fff; width:24px; height:24px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:12px;">✓</div>`:''}
+    </div>`).join('')}
+  </div>
+  
+  <div style="font-size:14px;color:var(--tx);font-weight:700;margin-bottom:12px;">Chụp ảnh 4 góc xe (Lúc trả)</div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:24px;">
+    ${photos.map(p=>`
+    <div class="photo-slot ${ST.returnPhotos[p.k]?'done':''}" onclick="triggerFile('rt_${p.k}')">
+      ${ST.returnPhotos[p.k] ? `<img src="${ST.returnPhotos[p.k]}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0.6;"/>` : `<div style="font-size:26px;margin-bottom:8px;">📷</div>`}
+      <div style="font-size:13px;color:var(--tx);position:relative;z-index:2;font-weight:700; background:rgba(0,0,0,0.5); display:inline-block; padding:2px 8px; border-radius:10px;">${p.n}</div>
+      <input type="file" id="rt_${p.k}" style="display:none" accept="image/*" onchange="handleFile(event, 'return', '${p.k}', 'return')">
+    </div>`).join('')}
+  </div>
+  
+  <div style="background:var(--card);border-radius:14px;padding:16px;border:1px solid var(--bdr);">
+    <div style="display:flex;justify-content:space-between;font-size:13px;align-items:center;margin-bottom:10px;"><span style="color:var(--mu);">Đã kiểm tra</span><span style="font-weight:700;color:${allChecked?'#2ecb89':'var(--gold)'};">${chkCount}/${items.length} hạng mục</span></div>
+    <div style="display:flex;justify-content:space-between;font-size:13px;align-items:center;"><span style="color:var(--mu);">Ảnh đã tải</span><span style="font-weight:700;color:${allPhotos?'#2ecb89':'var(--gold)'};">${photoCount}/${photos.length} ảnh</span></div>
+  </div>
+</div>
+<div style="padding:16px 20px; flex-shrink:0;">
+  <button class="btn btn-g" onclick="go('finalpay')" ${ready?'':'disabled'}>${ready?'Xác nhận hoàn tất trả xe →':'Hoàn thành đánh giá & tải ảnh'}</button>
+</div>`;},
+
+finalpay:()=>{const c=ST.car;const rent=c.priceWD*ST.days;const svcFee=150000;const delFee=ST.locFee*2;const sub=rent+svcFee+delFee;const disc=voucherDiscount(sub);return `
+${sb_()}${hdr_('Thanh toán cuối','back()')}
+<div class="body" style="padding:20px;">
+  <!-- Thêm Logo Công Ty vào Hóa Đơn Cuối -->
+  <div class="crd" style="margin-bottom:20px;">
+    <div style="text-align:center;margin-bottom:20px;">
+      <div style="display:flex; justify-content:center; margin-bottom:14px;">${logo(56)}</div>
+      <div style="font-size:16px;font-weight:700;color:var(--tx);">Hoàn tất chuyến thuê</div><div style="font-size:13px;color:var(--mu);margin-top:6px;">${c.short} · ${ST.days} ngày</div>
+    </div>
+    ${[['Tiền thuê xe',fmt(rent)],['Phí dịch vụ',fmt(svcFee)],['Phí giao xe',delFee===0?'Miễn phí':fmt(delFee)],disc>0?['Giảm giá ('+ST.voucher+')',`- ${fmt(disc)}`]:null,['Phụ phí phát sinh','0đ (không có)'],].filter(Boolean).map(([l,v],i)=>`<div class="prow"><span class="pr-l">${l}</span><span class="pr-v" style="color:${v.includes('-')?'#2ecb89':'var(--tx)'};">${v}</span></div>`).join('')}
+    <div style="border-top:1px solid var(--bdr);margin-top:8px;padding-top:14px;display:flex;justify-content:space-between;align-items:center;"><span style="font-size:14px;font-weight:700;color:var(--tx);">Tổng đã thanh toán</span><span style="font-size:18px;font-weight:800;color:var(--gold);">${fmt(sub-disc)}</span></div>
+  </div>
+  <div style="background:rgba(46,203,137,0.08);border-radius:18px;padding:20px;margin-bottom:20px;border:0.5px solid rgba(46,203,137,0.25);">
+    <div style="font-size:14px;font-weight:700;color:#2ecb89;margin-bottom:12px;">💚 Hoàn tiền cọc</div>
+    <div class="prow"><span class="pr-l">Cọc ban đầu</span><span class="pr-v">${fmt(c.deposit)}</span></div>
+    <div class="prow"><span class="pr-l">Trừ phí phát sinh</span><span class="pr-v" style="color:#2ecb89;">- 0đ</span></div>
+    <div style="border-top:1px solid rgba(46,203,137,0.2);margin-top:10px;padding-top:14px;display:flex;justify-content:space-between;align-items:center;"><span style="font-size:14px;font-weight:700;color:#2ecb89;">Hoàn cọc</span><span style="font-size:22px;font-weight:800;color:#2ecb89;">${fmt(c.deposit)}</span></div>
+  </div>
+  <div class="crd" style="margin-bottom:20px;">
+    ${[['Phương thức hoàn','Chuyển khoản ngân hàng'],['Thời gian','Trong vòng 24 giờ'],['Trạng thái','Đang xử lý...']].map(([l,v])=>`<div class="prow"><span class="pr-l">${l}</span><span class="pr-v">${v}</span></div>`).join('')}
+  </div>
+  <div style="background:rgba(200,169,110,0.06);border-radius:14px;padding:14px 16px;font-size:12px;color:var(--goldl);line-height:1.7;margin-bottom:20px;">📩 Hóa đơn điện tử đã được gửi đến email của bạn dưới dạng PDF có logo PTNV AUTO.</div>
+</div>
+<div style="padding:16px 20px;background:var(--surf);border-top:0.5px solid var(--bdr);flex-shrink:0; padding-bottom: calc(16px + env(safe-area-inset-bottom));">
+  <button class="btn btn-g" onclick="go('rating')">⭐ Đánh giá chuyến đi →</button>
+</div>`;},
+
+rating:()=>`
+${sb_()}
+<div class="body" style="padding:24px 20px; display:flex; flex-direction:column; justify-content:center;">
+  <div style="text-align:center;margin-bottom:30px;">
+    <div style="display:flex;justify-content:center;">${logo(80)}</div>
+    <div style="font-size:22px;font-weight:800;color:var(--tx);margin-top:16px;">Đánh giá chuyến đi</div>
+    <div style="font-size:14px;color:var(--mu);margin-top:6px;">${ST.car.short} · ${ST.days} ngày</div>
+  </div>
+  <div class="crd" style="text-align:center;padding:24px;margin-bottom:20px;">
+    <div style="font-size:15px;font-weight:700;color:var(--tx);margin-bottom:16px;">Bạn hài lòng với trải nghiệm?</div>
+    <div class="star-row">${[1,2,3,4,5].map(i=>`<span class="star-btn${ST.rating>=i?' lit':''}" onclick="ST.rating=${i};go('rating');">★</span>`).join('')}</div>
+    <div style="font-size:14px;color:var(--gold);font-weight:700;margin-top:12px;min-height:16px;">${['','Rất tệ 😞','Không hài lòng 😕','Bình thường 😐','Hài lòng 😊','Tuyệt vời! 🌟'][ST.rating]||'Chọn số sao'}</div>
+  </div>
+  <div class="crd" style="margin-bottom:20px;">
+    <div style="font-size:12px;color:var(--mu);font-weight:700;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:14px;">Đánh giá chi tiết</div>
+    ${[['🚗','Chất lượng xe'],['👷','Dịch vụ nhân viên'],['📱','Ứng dụng & Đặt xe'],['💰','Giá cả hợp lý']].map(([ic,t])=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-top:0.5px solid var(--bdr);"><span style="font-size:13px;color:var(--mu);">${ic} ${t}</span><div style="display:flex;gap:4px;">${[1,2,3,4,5].map(i=>`<span style="font-size:18px;color:var(--gold);cursor:pointer;">★</span>`).join('')}</div></div>`).join('')}
+  </div>
+  <div class="crd" style="margin-bottom:24px;">
+    <div style="font-size:12px;color:var(--mu);font-weight:700;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:10px;">Nhận xét chi tiết</div>
+    <textarea class="inp" rows="3" placeholder="Chia sẻ cảm nhận về xe và dịch vụ PTNV AUTO..." style="resize:none;line-height:1.6; padding:14px;"></textarea>
+  </div>
+</div>
+<div style="padding:16px 20px;background:var(--surf);border-top:0.5px solid var(--bdr);display:grid;grid-template-columns:1fr 2fr;gap:12px;flex-shrink:0; padding-bottom: calc(16px + env(safe-area-inset-bottom));">
+  <button class="btn btn-d" style="font-size:14px;" onclick="go('home')">Bỏ qua</button>
+  <button class="btn btn-g" onclick="go('home')">✅ Gửi đánh giá</button>
+</div>`,
+
+support:()=>`
+${sb_()}${hdr_('Hỗ trợ khách hàng','go("home")')}
+<div class="body" style="padding:20px;">
+  <div style="background:rgba(103,169,255,0.06);border-radius:18px;padding:18px;margin-bottom:24px;border:1px solid rgba(103,169,255,0.3);display:flex;gap:14px;align-items:center;cursor:pointer;" onclick="go('chat')">
+    <div style="font-size:36px;">💬</div>
+    <div><div style="font-size:16px;font-weight:800;color:var(--tx);">Chat trực tiếp</div><div style="font-size:12px;color:var(--mu);margin-top:6px;">Trao đổi với nhân viên CSKH</div></div>
+    <div style="margin-left:auto; background:linear-gradient(135deg,#b37a5b,#d9ae8a); color:#000; padding:10px 18px; border-radius:20px; font-size:13px; font-weight:700;">Chat ngay</div>
+  </div>
+  
+  <div class="crd" style="padding:0;overflow:hidden;margin-bottom:24px;">
+    ${[['📞','Đường dây nóng','0909 123 456 · Hỗ trợ 24/7'],['❓','Câu hỏi thường gặp','Chính sách thuê, cọc, trả xe'],['📍','Cập nhật đặt xe','Trạng thái thời gian thực'],['🛟','Xử lý sự cố','Tai nạn, hỏng xe, khẩn cấp']].map(([ic,t,s],i)=>`
+    <div onclick="go('chat')" style="display:flex;align-items:center;gap:16px;padding:18px 20px;${i>0?'border-top:0.5px solid var(--bdr);':''}cursor:pointer; transition:all 0.2s;">
+      <span style="font-size:28px;flex-shrink:0; color:#ff5555;">${ic}</span>
+      <div style="flex:1;"><div style="font-size:15px;font-weight:700;color:var(--tx);">${t}</div><div style="font-size:12px;color:var(--mu);margin-top:4px;">${s}</div></div>
+      <span style="color:var(--mu); font-size:20px;">›</span>
+    </div>`).join('')}
+  </div>
+  
+  <div style="font-size:15px;font-weight:800;color:var(--tx);margin-bottom:16px;">FAQ phổ biến</div>
+  ${[['Quy trình nhận xe như thế nào?','Mang CCCD gốc + bằng lái, chụp ảnh hiện trạng xe, ký biên bản điện tử trong app.'],['Tiền cọc được hoàn khi nào?','Trong vòng 24 giờ sau khi kiểm tra xe hoàn tất và không có phụ phí phát sinh.'],['Tôi có thể hủy đơn không?','Hủy trước 24 giờ nhận xe được hoàn 100% cọc. Hủy muộn hơn áp dụng phí.']].map(([q,a])=>`
+  <div class="crd" style="margin-bottom:12px; cursor:pointer;" onclick="go('chat')">
+    <div style="font-size:14px;font-weight:700;color:var(--tx);margin-bottom:8px;">${q}</div>
+    <div style="font-size:13px;color:var(--mu);line-height:1.7;">${a}</div>
+  </div>`).join('')}
+</div>
+${bn_('support')}`,
+
+chat:()=>`
+${sb_()}${hdr_('Trợ lý AI CSKH', 'back()', '<span style="color:#2ecb89;font-size:12px;font-weight:600;">● Trực Tuyến</span>')}
+<div class="body" id="chat-body" style="padding: 20px; display: flex; flex-direction: column;">
+  <div style="text-align: center; font-size: 11px; color: var(--mu); margin-bottom: 24px;">Hệ thống mã hóa bảo mật đầu cuối</div>
+  <div class="chat-msg bot">
+    <div style="display:flex; gap:10px; align-items:flex-end; max-width: 90%;">
+      ${logo(36)}
+      <div>
+        <div class="chat-bubble" style="font-size:14px; line-height:1.6;">Xin chào 👋! Đây là hệ thống tổng đài xử lý sự cố khẩn cấp và khiếu nại của PTNV AUTO.<br><br>Nếu ứng dụng bị lỗi, không tải được biên bản bàn giao hoặc gặp vấn đề phát sinh khi chạy ứng dụng trên thiết bị, bạn vui lòng nhập chi tiết phản hồi tại đây để kỹ thuật viên xử lý ngay lập tức nhé!</div>
+        <div class="chat-time">${new Date().toLocaleTimeString('vi-VN', {hour: '2-digit', minute:'2-digit'})}</div>
+      </div>
+    </div>
+  </div>
+  <div id="chat-history"></div>
+</div>
+<div class="chat-input-area">
+  <input type="text" id="chat-input" class="inp" placeholder="Mô tả lỗi ứng dụng hoặc sự cố của bạn..." style="flex:1; border-radius:20px; padding: 14px 16px;" onkeypress="if(event.key==='Enter') sendChat()"/>
+  <button class="ibtn" style="background:var(--gold); color:#000; border:none; border-radius:50%; width:46px; height:46px; margin-left:6px;" onclick="sendChat()">➤</button>
+</div>`,
+
+profile:()=>`
+${sb_()}${hdr_('Tài khoản','go("home")')}
+<div class="body" style="padding:20px;">
+  <div style="background:var(--surf);border-radius:18px;padding:20px;margin-bottom:20px;border:0.5px solid var(--bdr);display:flex;align-items:center;gap:16px;">
+    ${logo(70)}
+    <div><div style="font-size:16px;font-weight:700;color:var(--tx);">Khách PTNV</div><div style="font-size:12px;color:var(--mu);margin-top:4px;">Thành viên cao cấp</div><span class="bdg bdg-gd" style="margin-top:8px;display:inline-block; padding:4px 10px;">⭐ Hạng Vàng</span></div>
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:24px;">
+    ${[['5','Chuyến đã thuê'],['4.8★','Đánh giá TB'],['3','Xe đã lưu']].map(([v,l])=>`<div class="crd" style="text-align:center;padding:16px 10px;"><div style="font-size:22px;font-weight:800;color:var(--gold);">${v}</div><div style="font-size:11px;color:var(--mu);margin-top:6px;">${l}</div></div>`).join('')}
+  </div>
+  <div class="crd" style="padding:0;overflow:hidden;margin-bottom:24px;">
+    ${[['📋','Lịch sử đơn hàng','Xem tất cả đơn đã đặt'],['🚗','Xe đã lưu','Xe yêu thích của bạn'],['💳','Phương thức thanh toán','MoMo, VCB, ZaloPay'],['🎫','Mã giảm giá của tôi','WELCOME10 còn hiệu lực'],['🔔','Cài đặt thông báo','Push, SMS, Email']].map(([ic,t,s],i)=>`
+    <div style="display:flex;align-items:center;gap:14px;padding:16px 18px;${i>0?'border-top:0.5px solid var(--bdr);':''}cursor:pointer;">
+      <span style="font-size:24px;flex-shrink:0;">${ic}</span>
+      <div style="flex:1;"><div style="font-size:14px;font-weight:600;color:var(--tx);">${t}</div><div style="font-size:12px;color:var(--mu);margin-top:2px;">${s}</div></div>
+      <span style="color:var(--mu); font-size:16px;">›</span>
+    </div>`).join('')}
+  </div>
+  <div style="font-size:14px;font-weight:700;color:var(--tx);margin-bottom:14px;">Xe đã lưu</div>
+  <div style="display:flex;flex-direction:column;gap:12px;margin-bottom:24px;">
+    ${CARS.filter(c=>c.status==='available').slice(0,2).map(c=>`
+    <div style="background:var(--surf);border-radius:14px;border:0.5px solid var(--bdr);overflow:hidden;display:flex;cursor:pointer;" onclick="ST.car=CARS[${c.id-1}];go('detail')">
+      <img src="${c.img}" style="width:100px;height:74px;object-fit:cover;flex-shrink:0;" onerror="this.style.display='none'"/>
+      <div style="padding:10px 14px;flex:1; display:flex; flex-direction:column; justify-content:center;"><div style="font-size:13px;font-weight:700;color:var(--tx);">${c.short}</div><div style="font-size:12px;color:var(--mu);margin-top:4px;">${fmt(c.priceWD)}/ngày · ⭐${c.rating}</div></div>
+      <span style="padding:0 16px;display:flex;align-items:center;color:var(--gold);font-size:20px;cursor:pointer;">♥</span>
+    </div>`).join('')}
+  </div>
+  <button class="btn btn-r" onclick="go('login')" style="margin-bottom:10px;">Đăng xuất</button>
+</div>
+${bn_('profile')}`
+};
+
+// ─── INIT KHỞI CHẠY HỆ THỐNG ──────────────────────────────────────────────────
+function selDate(d){
+  if(!ST.startDate||ST.startDate&&ST.endDate){ST.startDate=d;ST.endDate=null;}
+  else if(d>ST.startDate){ST.endDate=d;}
+  else{ST.startDate=d;ST.endDate=null;}
+  go('date');
+}
+
+go('splash');
+setTimeout(()=>{
+  let w=0;
+  const iv=setInterval(()=>{
+    w+=4;
+    const p=document.getElementById('pbar');
+    if(p)p.style.width=w+'%';
+    if(w>=100){clearInterval(iv);setTimeout(()=>{go('ob');},200);}
+  },20);
+},100);
+</script>
+</body>
+</html>
